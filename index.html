@@ -592,6 +592,7 @@ html.light .btn.out,html.light img,html.light video,html.light canvas{filter:inv
 <div id="sv" hidden><div id="svBox"></div></div>
 <div id="toast" hidden></div>
 
+<script>window.__soulReady=new Promise(function(r){window.__soulDone=r});</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -656,6 +657,7 @@ $('authF').addEventListener('submit',async e=>{e.preventDefault();
   if(mode==='up'&&!name){say('Укажите имя');return}
   const btn=$('aBtn');btn.disabled=true;say(mode==='up'?'Создаю аккаунт…':'Проверяю…',true);
   try{
+    if(AUTHP){await fbAuth(login,pw,name);return}
     if(mode==='up'){
       const ref=S.db.doc('accounts/'+login);
       const l=await ref.acquire({holder:login+Math.random(),ttlMs:8000});
@@ -675,9 +677,10 @@ $('authF').addEventListener('submit',async e=>{e.preventDefault();
 });
 
 /* ---------- app ---------- */
-function enter(login,pw){if(pw)savePw(login,pw);S.me=login;S.saved=login;loadSeen();LS.set('lumo_me',login);$('aPass').value='';$('boot').hidden=true;$('auth').hidden=true;$('app').hidden=false;subscribe();go('home');checkWrite();saveApp(true);if(S.deep){const d=S.deep;S.deep=null;setTimeout(()=>{if(S.acc[d]&&d!==S.me)openUser(d)},900)}}
+function enter(login,pw){pw=pw||S.pendPw;S.pendPw=null;if(pw)savePw(login,pw);S.me=login;S.saved=login;loadSeen();LS.set('lumo_me',login);$('aPass').value='';$('boot').hidden=true;$('auth').hidden=true;$('app').hidden=false;subscribe();go('home');checkWrite();saveApp(true);if(S.deep){const d=S.deep;S.deep=null;setTimeout(()=>{if(S.acc[d]&&d!==S.me)openUser(d)},900)}}
 async function checkWrite(){try{const u=await window.claude.use('user');const w=u?await u.can('data.write'):null;S.ro=w===false;$('roBanner').hidden=!S.ro}catch(e){}}
-function logout(){if(S.me){delete S.appPw[S.me];LS.set('soul_pw_'+S.me,null)}$('st').hidden=true;S.outArm=false;S.delArm=false;S.pwShow=false;S.reps={};S.un.forEach(f=>{try{f()}catch(e){}});S.un=[];closeChat();S.me=null;S.fr={};S.frAll={};S.follows={};S.ban={};S.calls=[];renderIncoming();S.chats={};S.posts=[];S.stories=[];closeStory();closeSc();LS.set('lumo_me',null);S.saved=null;saveApp(true);$('app').hidden=true;$('auth').hidden=false;setMode('in');say('Вы вышли из аккаунта',true)}
+function logout(){if(S.me){delete S.appPw[S.me];LS.set('soul_pw_'+S.me,null)}$('st').hidden=true;S.outArm=false;S.delArm=false;S.pwShow=false;S.reps={};S.un.forEach(f=>{try{f()}catch(e){}});S.un=[];closeChat();S.me=null;S.fr={};S.frAll={};S.follows={};S.ban={};S.calls=[];renderIncoming();S.chats={};S.posts=[];S.stories=[];closeStory();closeSc();LS.set('lumo_me',null);S.saved=null;saveApp(true);$('app').hidden=true;$('auth').hidden=false;setMode('in');say('Вы вышли из аккаунта',true);
+  if(AUTHP){if(S.unAcc){try{S.unAcc()}catch(e){}S.unAcc=null}S.accLoaded=false;S.acc={};clearTimeout(appT);flushApp().then(()=>{S.uid=null;return AUTHP.signOut()}).catch(()=>{})}}
 
 function subscribe(){const db=S.db,me=S.me;
   const fail=e=>toast(e&&e.code==='revoked'?'Связь с хранилищем потеряна':'Ошибка загрузки данных');
@@ -1052,7 +1055,7 @@ function declineCall(f){S.db.doc('calls/'+f+'~'+S.me).update({status:'declined'}
 
 /* ---------- settings ---------- */
 const BASE='https://claude.ai/artifact/Worfs2VNdoEGR2GzyXKHcz';
-const shareUrl=()=>BASE+'?u='+encodeURIComponent(S.me);
+const shareUrl=()=>(AUTHP?location.origin+location.pathname:BASE)+'?u='+encodeURIComponent(S.me);
 function applyPrefs(){const r=document.documentElement;r.style.setProperty('--fs',PF.fs);r.classList.toggle('light',PF.theme==='light');r.lang=PF.lang;
   const f=FONTS[PF.font]||FONTS.mont;r.style.setProperty('--hd',f);r.style.setProperty('--bf',f);if(typeof i18nAll==='function')i18nAll()}
 function setPref(k,v){if(k==='fs'){const i=FS_STEPS.indexOf(PF.fs),j=v==='+'?Math.min(FS_STEPS.length-1,(i<0?2:i)+1):v==='-'?Math.max(0,(i<0?2:i)-1):FS_STEPS.indexOf(Number(v));PF.fs=FS_STEPS[j<0?2:j]}else PF[k]=v;
@@ -1063,7 +1066,8 @@ $('st').addEventListener('click',e=>{if(e.target===$('st'))closeSt()});
 const getPw=()=>(S.appPw&&S.appPw[S.me])||LS.get('soul_pw_'+S.me)||'';
 function savePw(login,pw){S.appPw[login]=pw;if(!S.uid)LS.set('soul_pw_'+login,pw);saveApp(true)}
 async function pwVerify(){const v=($('pwIn')||{}).value||'',m=$('pwMsg');if(!v||!m)return;m.textContent=L('Проверяю…','Checking…');
-  try{const sn=await S.db.doc('auth/'+S.me).get();const d=sn.data();if(!sn.exists||await hashPw(v,d.salt)!==d.hash){m.textContent=L('Пароль неверный','Wrong password');return}savePw(S.me,v);renderSettings()}catch(e){m.textContent=errText(e)}}
+  try{let ok;if(AUTHP)ok=await AUTHP.verify(v);else{const sn=await S.db.doc('auth/'+S.me).get();const d=sn.data();ok=sn.exists&&await hashPw(v,d.salt)===d.hash}
+    if(!ok){m.textContent=L('Пароль неверный','Wrong password');return}savePw(S.me,v);renderSettings()}catch(e){m.textContent=errText(e)}}
 function menuTab(){const r=(k,t,d)=>`<button class="stm" data-stt="${k}"><span class="t"><b>${t}</b><small>${d}</small></span></button>`;
   return r('acc','Аккаунт','Ник, пароль, удаление аккаунта')+r('scr','Экран','Шрифт, тема, язык, стиль текста')+r('act','Центр активности','Ссылка на аккаунт, лайки и репосты')}
 function accTab(){const a=A(S.me),pw=getPw();
@@ -1103,10 +1107,15 @@ async function changeNick(raw){const old=S.me,nw=String(raw).trim().toLowerCase(
   S.nickBusy=true;msg(L('Меняю ник…','Changing nick…'));
   const set=(p,d)=>db.doc(p).set(d),del=p=>db.doc(p).delete().catch(()=>{}),m=u=>u===old?nw:u;
   try{
+    if(AUTHP){const lg=await db.doc('logins/'+old).get();
+      if((await db.doc('logins/'+nw).get()).exists){msg(L('Этот ник уже занят','This nick is taken'));S.nickBusy=false;return}
+      try{await set('logins/'+nw,lg.data())}catch(e){msg(L('Этот ник уже занят','This nick is taken'));S.nickBusy=false;return}
+      await set('accounts/'+nw,{...(S.acc[old]||{}),login:nw,uid:S.uid})}
+    else{
     const ref=db.doc('accounts/'+nw);const lk=await ref.acquire({holder:nw+Math.random(),ttlMs:20000});
     if(!lk.acquired||(await ref.get()).exists){msg(L('Этот ник уже занят','This nick is taken'));S.nickBusy=false;return}
     const au=await db.doc('auth/'+old).get();if(au.exists)await set('auth/'+nw,au.data());
-    await set('accounts/'+nw,{...(S.acc[old]||{}),login:nw});
+    await set('accounts/'+nw,{...(S.acc[old]||{}),login:nw})}
     try{const b=await db.doc('banners/'+old).get();if(b.exists){const d=b.data()||{},n=Math.min(Number(d.chunks)||0,8);
       for(let i=0;i<n;i++){const c=await db.doc('banners/'+old+'/f/c'+i).get();if(c.exists)await set('banners/'+nw+'/f/c'+i,c.data())}
       await set('banners/'+nw,d);for(let i=0;i<n;i++)await del('banners/'+old+'/f/c'+i);await del('banners/'+old)}}catch(e){}
@@ -1128,7 +1137,7 @@ async function changeNick(raw){const old=S.me,nw=String(raw).trim().toLowerCase(
     if(S.appSeenBy[old]){S.appSeenBy[nw]=S.appSeenBy[old];delete S.appSeenBy[old]}
     const sn=LS.get('lumo_seen_'+old);if(sn){LS.set('lumo_seen_'+nw,sn);LS.set('lumo_seen_'+old,null)}
     S.me=nw;S.saved=nw;LS.set('lumo_me',nw);S.fr={};S.frAll={};S.follows={};S.reps={};S.chats={};loadSeen();subscribe();saveApp(true);
-    await del('auth/'+old);await del('accounts/'+old);
+    await del('auth/'+old);await del('logins/'+old);await del('accounts/'+old);
     S.nickBusy=false;S.nickEdit=false;renderAll();renderSettings();toast(L('Ник изменён: @','Nick changed: @')+nw)
   }catch(e){S.nickBusy=false;msg(L('Не удалось сменить ник. Попробуйте ещё раз.','Could not change the nick. Please try again.'))}}
 async function deleteAccount(){const me=S.me,fl=friends();S.delBusy=true;renderSettings();
@@ -1143,6 +1152,7 @@ async function deleteAccount(){const me=S.me,fl=friends();S.delBusy=true;renderS
     for(const id of Object.keys(S.chats)){try{const ms=await S.db.collection('chats/'+id+'/m').limit(500).get();await Promise.all(ms.docs.map(d=>del('chats/'+id+'/m/'+d.id)))}catch(e){}await del('chats/'+id)}
     for(const o of fl)await del('calls/'+me+'~'+o);
     await del('auth/'+me);await del('accounts/'+me);
+    if(AUTHP){await del('logins/'+me);if(S.uid)await del('data/users/'+S.uid+'/app');try{await AUTHP.deleteUser()}catch(e){}}
   }catch(e){}
   S.delBusy=false;S.delArm=false;logout();say(L('Аккаунт удалён','Account deleted'),true)}
 
@@ -1221,13 +1231,14 @@ function renderHome(){if(!S.me)return;const a=A(S.me);
 /* remember the signed-in account (private to this viewer, survives reloads and devices) */
 let appT,appBusy=false,appAgain=false;
 function saveApp(now){if(!S.db||!S.uid)return;clearTimeout(appT);appT=setTimeout(flushApp,now?0:1500)}
-async function flushApp(){if(appBusy){appAgain=true;return}appBusy=true;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function flushApp(){while(appBusy)await sleep(40);if(!S.uid)return;appBusy=true;
   try{await S.db.doc('data/users/'+S.uid+'/app').set({login:S.me||'',seenBy:S.appSeenBy||{},pw:S.appPw||{},prefs:PF,ts:Date.now()})}catch(e){}
-  appBusy=false;if(appAgain){appAgain=false;flushApp()}}
+  appBusy=false}
 
 /* ---------- interface language: Russian text in the code is swapped for English on the fly ---------- */
-const EN={"Мессенджер": "Messenger", "От:": "From:", "Статус:": "Status:", "Статус": "Status", "онлайн": "online", "Пн – Вс": "Mon – Sun", "Общайся": "Chat", "Делись": "Share", "Переписка и посты": "Messages and posts", "в одном месте": "in one place", "Профиль": "Profile", "Друзья": "Friends", "Истории": "Stories", "Вход": "Sign in", "Регистрация": "Sign up", "Имя": "Name", "Как вас зовут": "What is your name", "Логин": "Login", "например, denis_l": "e.g. denis_l", "Пароль": "Password", "Не меньше 6 символов": "At least 6 characters", "Войти": "Sign in", "Свой логин, свой круг общения": "Your own login, your own circle", "Настройки": "Settings", "Главная": "Home", "Чаты": "Chats", "Лента": "Feed", "Люди": "People", "Выберите чат": "Choose a chat", "Переписываться можно с друзьями. Найдите людей во вкладке «Люди».": "You can chat with friends. Find people in the “People” tab.", "Отправить видео": "Send a video", "Создать аккаунт": "Create account", "Хранилище недоступно. Откройте страницу, войдя в claude.ai.": "Storage is unavailable. Open this page while signed in to claude.ai.", "Логин: 3–20 латинских букв, цифр, «_» или «.»": "Login: 3–20 Latin letters, digits, “_” or “.”", "Пароль должен быть не короче 6 символов": "The password must be at least 6 characters", "Укажите имя": "Enter your name", "Создаю аккаунт…": "Creating account…", "Проверяю…": "Checking…", "Этот логин сейчас занимают, выберите другой": "This login is being taken right now, choose another one", "Логин уже занят": "This login is already taken", "Неверный логин или пароль": "Wrong login or password", "Вы вышли из аккаунта": "You signed out", "Связь с хранилищем потеряна": "Connection to storage lost", "Ошибка загрузки данных": "Failed to load data", "Вы подписались": "You followed", "Вы отписались": "You unfollowed", "Вы:": "You:", "Напишите первым": "Write first", "Пока нет друзей.": "No friends yet.", "Найти людей": "Find people", "Назад": "Back", "Позвонить": "Call", "Загрузка…": "Loading…", "Не удаётся загрузить сообщения. Проверьте соединение.": "Cannot load messages. Check your connection.", "Ошибка загрузки сообщений": "Failed to load messages", "Сообщений пока нет. Скажите «Привет» 👋": "No messages yet. Say “Hi” 👋", "Сначала добавьте в друзья": "Add as a friend first", "Лайк": "Like", "Репост": "Repost", "Отправить другу": "Send to a friend", "Удалить": "Delete", "Открыть публикацию": "Open post", "Закрыть": "Close", "У друзей пока нет постов.": "Your friends have no posts yet.", "Постов пока нет — опубликуйте первый!": "No posts yet — publish the first one!", "Убрать фото": "Remove photo", "Не удалось открыть фото": "Could not open the photo", "Убрать видео": "Remove video", "Опубликовано": "Published", "Видео": "Video", "Отправить": "Send", "Пока нет друзей, которым можно отправить.": "You have no friends to send this to yet.", "Написать": "Message", "Принять": "Accept", "Отклонить": "Decline", "Нажмите, чтобы отменить заявку": "Tap to cancel the request", "Заявка отправлена": "Request sent", "Добавить": "Add", "Запросы в друзья": "Friend requests", "Новых запросов нет.": "No new requests.", "Отправленные заявки": "Sent requests", "Никого не найдено.": "Nobody found.", "Пока никого.": "Nobody yet.", "Удалить из друзей": "Remove from friends", "Принять заявку": "Accept request", "Добавить в друзья": "Add friend", "Вы подписаны": "Following", "Подписаться": "Follow", "Закрыть редактирование": "Close editing", "Редактировать профиль": "Edit profile", "Точно выйти?": "Really sign out?", "Выйти": "Sign out", "подписчики": "followers", "подписки": "following", "друзья": "friends", "лайки": "likes", "репосты": "reposts", "Публикаций пока нет": "No posts yet", "Обработка…": "Processing…", "Видео длиннее 5 секунд: взяты первые 5.": "The video is longer than 5 s: the first 5 s were used.", "Готово": "Done", "Баннер обновлён": "Banner updated", "Не удалось обработать файл": "Could not process the file", "Подписчики": "Followers", "Подписки": "Following", "Пока пусто": "Nothing here yet", "Вы ещё ничего не публиковали.": "You haven’t published anything yet.", "Имя не может быть пустым": "The name cannot be empty", "Профиль сохранён": "Profile saved", "Аватар обновлён": "Avatar updated", "Моя": "Mine", "Добавить историю": "Add a story", "Привет,": "Hello,", "Дальше": "Next", "Добавьте фото или текст": "Add a photo or text", "История опубликована": "Story published", "Никого не найдено": "Nobody found", "Других пользователей пока нет": "There are no other users yet", "Звонок": "Call", "Присоединиться": "Join", "Открыть пост": "Open post", "Звонить можно только друзьям": "You can only call friends", "Звоним…": "Calling…", "Открыть звонок": "Open call", "Завершить": "End", "Голос идёт через Jitsi Meet: комната откроется в новой вкладке. Друг увидит звонок здесь и в чате.": "Voice goes through Jitsi Meet: the room opens in a new tab. Your friend will see the call here and in the chat.", "Друг ответил — откройте звонок": "Your friend answered — open the call", "Отклонил(а) звонок": "Declined the call", "Звонок завершён": "Call ended", "Не отвечает. Комната осталась в чате.": "No answer. The room stays in the chat.", "звонит вам": "is calling you", "Ответить": "Answer", "Скрыть": "Hide", "Показать": "Show", "Введите пароль один раз, и он сохранится здесь.": "Enter your password once and it will be saved here.", "Сохранить": "Save", "Пароль хранится только в вашем личном хранилище и показывается только вам.": "The password is kept only in your private storage and shown only to you.", "Удаление аккаунта": "Delete account", "Будут удалены профиль, публикации, истории, переписка и заявки. Это нельзя отменить.": "Your profile, posts, stories, chats and requests will be deleted. This cannot be undone.", "Точно удалить аккаунт?": "Really delete the account?", "Удалить аккаунт": "Delete account", "Стандартный": "Standard", "С засечками": "Serif", "Моноширинный": "Monospace", "Системный": "System", "Размер шрифта": "Font size", "Меньше": "Smaller", "Больше": "Larger", "Сбросить": "Reset", "Тема": "Theme", "Тёмная": "Dark", "Светлая": "Light", "Язык": "Language", "Русский": "Русский", "Стиль текста": "Text style", "Поделиться аккаунтом": "Share your account", "Ссылка на аккаунт": "Account link", "Копировать": "Copy", "Поделиться…": "Share…", "Лайки и репосты": "Likes and reposts", "Скрыть лайки": "Hide likes", "Другие не увидят число лайков в вашем профиле и под вашими постами": "Others won’t see the number of likes on your profile and under your posts", "Скрыть репосты": "Hide reposts", "Другие не увидят число репостов и ваши репосты в профиле": "Others won’t see the number of reposts or your reposts on your profile", "Выйти из аккаунта": "Sign out", "Точно удалить?": "Really delete?", "Точно?": "Sure?", "Фото": "Photo", "Поиск людей по имени или нику": "Search people by name or nick", "Сегодня": "Today", "Непрочитанных": "Unread", "Заявок в друзья": "Friend requests", "Друзей": "Friends", "Все →": "All →", "Все": "All", "Пока нет друзей. Найдите людей, чтобы начать переписку.": "No friends yet. Find people to start chatting.", "Свежее в ленте": "Fresh in the feed", "Постов пока нет.": "No posts yet.", "Написать пост": "Write a post", "Сервер пока не отвечает — попробуйте позже.": "The server is not responding yet — try again later.", "Не удалось подключиться к хранилищу.": "Could not connect to storage.", "Сообщение…": "Message…", "У вас доступ только на просмотр: писать и публиковать нельзя. Владелец может дать вам доступ «Участник» (Contributor) в меню «Поделиться».": "You have view-only access: you cannot write or publish. The owner can give you “Contributor” access in the Share menu.", "Что нового?": "What’s new?", "Опубликовать": "Publish", "Поиск по имени или логину": "Search by name or login", "О себе": "About me", "Аватар": "Avatar", "Загрузить фото": "Upload photo", "Убрать": "Remove", "Баннер за аватаркой: фото или видео до 5 секунд": "Banner behind the avatar: a photo or a video up to 5 seconds", "Выбрать файл": "Choose file", "Отмена": "Cancel", "Мои публикации": "My posts", "Аккаунт": "Account", "Экран": "Display", "Центр активности": "Activity center", "Имя или ник": "Name or nick", "Новая история": "New story", "Выбрать фото": "Choose photo", "или только текст": "or text only", "Подпись": "Caption", "Что у вас нового?": "What’s new with you?", "История видна друзьям 24 часа.": "A story is visible to friends for 24 hours.", "Нет прав на запись. Попросите владельца дать доступ «Участник».": "No write access. Ask the owner to give you “Contributor” access.", "Хранилище заполнено.": "Storage is full.", "Не удалось сохранить, попробуйте ещё раз.": "Could not save, please try again.", "вчера": "yesterday", "Писать можно только друзьям": "You can only write to friends", "Постов пока нет": "No posts yet", "Запросов нет": "No requests", "Пароль неверный": "Wrong password", "Аккаунт удалён": "Account deleted", "Пост": "Post", "Мои": "My", "Ваш": "Your", "Отправлено ✓": "Sent ✓", "Хранилище": "Storage", "Репост добавлен в ваш профиль": "Reposted to your profile"};
-Object.assign(EN,{"Ник":"Nick","Изменить":"Change","Ник, пароль, удаление аккаунта":"Nick, password, account deletion","Шрифт, тема, язык, стиль текста":"Font, theme, language, text style","Ссылка на аккаунт, лайки и репосты":"Account link, likes and reposts","Посты, друзья и переписка перейдут на новый ник. Старая ссылка на аккаунт перестанет работать.":"Posts, friends and chats will move to the new nick. The old account link will stop working."});
+const EN={"Мессенджер": "Messenger", "От:": "From:", "Статус:": "Status:", "Статус": "Status", "онлайн": "online", "Пн – Вс": "Mon – Sun", "Общайся": "Chat", "Делись": "Share", "Переписка и посты": "Messages and posts", "в одном месте": "in one place", "Профиль": "Profile", "Друзья": "Friends", "Истории": "Stories", "Вход": "Sign in", "Регистрация": "Sign up", "Имя": "Name", "Как вас зовут": "What is your name", "Логин": "Login", "например, denis_l": "e.g. denis_l", "Пароль": "Password", "Не меньше 6 символов": "At least 6 characters", "Войти": "Sign in", "Свой логин, свой круг общения": "Your own login, your own circle", "Настройки": "Settings", "Главная": "Home", "Чаты": "Chats", "Лента": "Feed", "Люди": "People", "Выберите чат": "Choose a chat", "Переписываться можно с друзьями. Найдите людей во вкладке «Люди».": "You can chat with friends. Find people in the “People” tab.", "Отправить видео": "Send a video", "Создать аккаунт": "Create account", "Хранилище недоступно. Проверьте интернет и обновите страницу. В Claude: откройте страницу, войдя в claude.ai.":"Storage is unavailable. Check your connection and reload. In Claude: open the page while signed in to claude.ai.", "Логин: 3–20 латинских букв, цифр, «_» или «.»": "Login: 3–20 Latin letters, digits, “_” or “.”", "Пароль должен быть не короче 6 символов": "The password must be at least 6 characters", "Укажите имя": "Enter your name", "Создаю аккаунт…": "Creating account…", "Проверяю…": "Checking…", "Этот логин сейчас занимают, выберите другой": "This login is being taken right now, choose another one", "Логин уже занят": "This login is already taken", "Неверный логин или пароль": "Wrong login or password", "Вы вышли из аккаунта": "You signed out", "Связь с хранилищем потеряна": "Connection to storage lost", "Ошибка загрузки данных": "Failed to load data", "Вы подписались": "You followed", "Вы отписались": "You unfollowed", "Вы:": "You:", "Напишите первым": "Write first", "Пока нет друзей.": "No friends yet.", "Найти людей": "Find people", "Назад": "Back", "Позвонить": "Call", "Загрузка…": "Loading…", "Не удаётся загрузить сообщения. Проверьте соединение.": "Cannot load messages. Check your connection.", "Ошибка загрузки сообщений": "Failed to load messages", "Сообщений пока нет. Скажите «Привет» 👋": "No messages yet. Say “Hi” 👋", "Сначала добавьте в друзья": "Add as a friend first", "Лайк": "Like", "Репост": "Repost", "Отправить другу": "Send to a friend", "Удалить": "Delete", "Открыть публикацию": "Open post", "Закрыть": "Close", "У друзей пока нет постов.": "Your friends have no posts yet.", "Постов пока нет — опубликуйте первый!": "No posts yet — publish the first one!", "Убрать фото": "Remove photo", "Не удалось открыть фото": "Could not open the photo", "Убрать видео": "Remove video", "Опубликовано": "Published", "Видео": "Video", "Отправить": "Send", "Пока нет друзей, которым можно отправить.": "You have no friends to send this to yet.", "Написать": "Message", "Принять": "Accept", "Отклонить": "Decline", "Нажмите, чтобы отменить заявку": "Tap to cancel the request", "Заявка отправлена": "Request sent", "Добавить": "Add", "Запросы в друзья": "Friend requests", "Новых запросов нет.": "No new requests.", "Отправленные заявки": "Sent requests", "Никого не найдено.": "Nobody found.", "Пока никого.": "Nobody yet.", "Удалить из друзей": "Remove from friends", "Принять заявку": "Accept request", "Добавить в друзья": "Add friend", "Вы подписаны": "Following", "Подписаться": "Follow", "Закрыть редактирование": "Close editing", "Редактировать профиль": "Edit profile", "Точно выйти?": "Really sign out?", "Выйти": "Sign out", "подписчики": "followers", "подписки": "following", "друзья": "friends", "лайки": "likes", "репосты": "reposts", "Публикаций пока нет": "No posts yet", "Обработка…": "Processing…", "Видео длиннее 5 секунд: взяты первые 5.": "The video is longer than 5 s: the first 5 s were used.", "Готово": "Done", "Баннер обновлён": "Banner updated", "Не удалось обработать файл": "Could not process the file", "Подписчики": "Followers", "Подписки": "Following", "Пока пусто": "Nothing here yet", "Вы ещё ничего не публиковали.": "You haven’t published anything yet.", "Имя не может быть пустым": "The name cannot be empty", "Профиль сохранён": "Profile saved", "Аватар обновлён": "Avatar updated", "Моя": "Mine", "Добавить историю": "Add a story", "Привет,": "Hello,", "Дальше": "Next", "Добавьте фото или текст": "Add a photo or text", "История опубликована": "Story published", "Никого не найдено": "Nobody found", "Других пользователей пока нет": "There are no other users yet", "Звонок": "Call", "Присоединиться": "Join", "Открыть пост": "Open post", "Звонить можно только друзьям": "You can only call friends", "Звоним…": "Calling…", "Открыть звонок": "Open call", "Завершить": "End", "Голос идёт через Jitsi Meet: комната откроется в новой вкладке. Друг увидит звонок здесь и в чате.": "Voice goes through Jitsi Meet: the room opens in a new tab. Your friend will see the call here and in the chat.", "Друг ответил — откройте звонок": "Your friend answered — open the call", "Отклонил(а) звонок": "Declined the call", "Звонок завершён": "Call ended", "Не отвечает. Комната осталась в чате.": "No answer. The room stays in the chat.", "звонит вам": "is calling you", "Ответить": "Answer", "Скрыть": "Hide", "Показать": "Show", "Введите пароль один раз, и он сохранится здесь.": "Enter your password once and it will be saved here.", "Сохранить": "Save", "Пароль хранится только в вашем личном хранилище и показывается только вам.": "The password is kept only in your private storage and shown only to you.", "Удаление аккаунта": "Delete account", "Будут удалены профиль, публикации, истории, переписка и заявки. Это нельзя отменить.": "Your profile, posts, stories, chats and requests will be deleted. This cannot be undone.", "Точно удалить аккаунт?": "Really delete the account?", "Удалить аккаунт": "Delete account", "Стандартный": "Standard", "С засечками": "Serif", "Моноширинный": "Monospace", "Системный": "System", "Размер шрифта": "Font size", "Меньше": "Smaller", "Больше": "Larger", "Сбросить": "Reset", "Тема": "Theme", "Тёмная": "Dark", "Светлая": "Light", "Язык": "Language", "Русский": "Русский", "Стиль текста": "Text style", "Поделиться аккаунтом": "Share your account", "Ссылка на аккаунт": "Account link", "Копировать": "Copy", "Поделиться…": "Share…", "Лайки и репосты": "Likes and reposts", "Скрыть лайки": "Hide likes", "Другие не увидят число лайков в вашем профиле и под вашими постами": "Others won’t see the number of likes on your profile and under your posts", "Скрыть репосты": "Hide reposts", "Другие не увидят число репостов и ваши репосты в профиле": "Others won’t see the number of reposts or your reposts on your profile", "Выйти из аккаунта": "Sign out", "Точно удалить?": "Really delete?", "Точно?": "Sure?", "Фото": "Photo", "Поиск людей по имени или нику": "Search people by name or nick", "Сегодня": "Today", "Непрочитанных": "Unread", "Заявок в друзья": "Friend requests", "Друзей": "Friends", "Все →": "All →", "Все": "All", "Пока нет друзей. Найдите людей, чтобы начать переписку.": "No friends yet. Find people to start chatting.", "Свежее в ленте": "Fresh in the feed", "Постов пока нет.": "No posts yet.", "Написать пост": "Write a post", "Сервер пока не отвечает — попробуйте позже.": "The server is not responding yet — try again later.", "Не удалось подключиться к хранилищу.": "Could not connect to storage.", "Сообщение…": "Message…", "У вас доступ только на просмотр: писать и публиковать нельзя. Владелец может дать вам доступ «Участник» (Contributor) в меню «Поделиться».": "You have view-only access: you cannot write or publish. The owner can give you “Contributor” access in the Share menu.", "Что нового?": "What’s new?", "Опубликовать": "Publish", "Поиск по имени или логину": "Search by name or login", "О себе": "About me", "Аватар": "Avatar", "Загрузить фото": "Upload photo", "Убрать": "Remove", "Баннер за аватаркой: фото или видео до 5 секунд": "Banner behind the avatar: a photo or a video up to 5 seconds", "Выбрать файл": "Choose file", "Отмена": "Cancel", "Мои публикации": "My posts", "Аккаунт": "Account", "Экран": "Display", "Центр активности": "Activity center", "Имя или ник": "Name or nick", "Новая история": "New story", "Выбрать фото": "Choose photo", "или только текст": "or text only", "Подпись": "Caption", "Что у вас нового?": "What’s new with you?", "История видна друзьям 24 часа.": "A story is visible to friends for 24 hours.", "Нет прав на запись. Попросите владельца дать доступ «Участник».": "No write access. Ask the owner to give you “Contributor” access.", "Хранилище заполнено.": "Storage is full.", "Не удалось сохранить, попробуйте ещё раз.": "Could not save, please try again.", "вчера": "yesterday", "Писать можно только друзьям": "You can only write to friends", "Постов пока нет": "No posts yet", "Запросов нет": "No requests", "Пароль неверный": "Wrong password", "Аккаунт удалён": "Account deleted", "Пост": "Post", "Мои": "My", "Ваш": "Your", "Отправлено ✓": "Sent ✓", "Хранилище": "Storage", "Репост добавлен в ваш профиль": "Reposted to your profile"};
+Object.assign(EN,{"Слишком много попыток. Подождите немного и повторите.":"Too many attempts. Wait a bit and try again.","Пароль слишком простой":"The password is too weak","Нет соединения. Проверьте интернет.":"No connection. Check your internet.","Не удалось войти. Попробуйте ещё раз.":"Could not sign in. Please try again.","Аккаунт не найден.":"Account not found.","Этот логин нельзя использовать":"This login cannot be used","Ник":"Nick","Изменить":"Change","Ник, пароль, удаление аккаунта":"Nick, password, account deletion","Шрифт, тема, язык, стиль текста":"Font, theme, language, text style","Ссылка на аккаунт, лайки и репосты":"Account link, likes and reposts","Посты, друзья и переписка перейдут на новый ник. Старая ссылка на аккаунт перестанет работать.":"Posts, friends and chats will move to the new nick. The old account link will stop working."});
 const PAT=[[/^(@\S+) · (\d+) публ\.$/,"$1 · $2 posts"],[/^(@\S+) · хочет добавить вас в друзья$/,"$1 · wants to add you as a friend"],[/^(.+) теперь в друзьях$/,"$1 is now your friend"],[/^Вы: (.*)$/,"You: $1"]];
 const tr=s=>{if(PF.lang!=='en')return s;if(Object.prototype.hasOwnProperty.call(EN,s))return EN[s];for(const [re,to] of PAT)if(re.test(s))return s.replace(re,to);return s};
 const CYR=/[А-Яа-яЁё]/,TN=new WeakMap(),AR=new WeakMap(),ATT=['placeholder','aria-label','title'];
@@ -1249,22 +1260,102 @@ applyPrefs();
 /* boot */
 try{const q=new URLSearchParams(location.search).get('u')||((location.hash||'').match(/u=([a-z0-9_.]{3,20})/)||[])[1];if(q&&/^[a-z0-9_.]{3,20}$/.test(q))S.deep=q}catch(e){}
 function showAuth(){$('boot').hidden=true;if(!S.me)$('auth').hidden=false}
-(async()=>{let db=null;try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){}
-  if(!db){showAuth();say('Хранилище недоступно. Откройте страницу, войдя в claude.ai.');return}
-  S.db=db;say('');
-  try{const u=await window.claude.use('user');S.uid=u&&u.id?await u.id():null}catch(e){S.uid=null}
-  S.saved=LS.get('lumo_me');
-  if(S.uid){try{const sn=await Promise.race([db.doc('data/users/'+S.uid+'/app').get(),new Promise((_,no)=>setTimeout(no,6000))]);
-    if(sn&&sn.exists){const d=sn.data()||{};S.saved=d.login||null;S.appSeenBy=d.seenBy&&typeof d.seenBy==='object'?d.seenBy:{};S.appPw=d.pw&&typeof d.pw==='object'?d.pw:{};if(d.prefs&&typeof d.prefs==='object'&&!LS.get('soul_prefs')){Object.assign(PF,d.prefs);applyPrefs();renderAll()}}}catch(e){}}
+let AUTHP=null;
+async function loadApp(){if(!S.uid)return;
+  try{const sn=await Promise.race([S.db.doc('data/users/'+S.uid+'/app').get(),new Promise((_,no)=>setTimeout(no,6000))]);
+    if(sn&&sn.exists){const d=sn.data()||{};if(!AUTHP)S.saved=d.login||null;S.appSeenBy=d.seenBy&&typeof d.seenBy==='object'?d.seenBy:{};S.appPw=d.pw&&typeof d.pw==='object'?d.pw:{};
+      if(d.prefs&&typeof d.prefs==='object'&&!LS.get('soul_prefs')){Object.assign(PF,d.prefs);applyPrefs()}}}catch(e){}}
+function watchAccounts(){if(S.unAcc){try{S.unAcc()}catch(e){}S.unAcc=null}
   const t=setTimeout(()=>{if(!S.me&&!S.accLoaded){showAuth();say('Сервер пока не отвечает — попробуйте позже.')}},10000);
-  db.collection('accounts').limit(1000).onSnapshot(s=>{const live=!s.metadata.fromCache;if(live){clearTimeout(t);S.accLoaded=true}
+  S.unAcc=S.db.collection('accounts').limit(1000).onSnapshot(s=>{const live=!s.metadata.fromCache;if(live){clearTimeout(t);S.accLoaded=true}
     S.acc={};s.docs.forEach(d=>{const v=d.data();if(v&&v.login)S.acc[d.id]=v});
     if(S.me){renderAll();return}
     if(S.saved&&S.acc[S.saved]){enter(S.saved);return}
-    if(live)showAuth()},
-    e=>{clearTimeout(t);showAuth();say('Не удалось подключиться к хранилищу.')});
+    if(live){if(AUTHP&&S.saved){AUTHP.signOut().catch(()=>{});S.saved=null;S.uid=null;say('Аккаунт не найден.')}showAuth()}},
+    e=>{clearTimeout(t);showAuth();say('Не удалось подключиться к хранилищу.')})}
+async function fbAuth(login,pw,name){
+  if(mode==='up'&&/^__.*__$/.test(login)){say('Этот логин нельзя использовать');return}
+  let r;
+  try{r=mode==='up'?await AUTHP.signUp(login,pw):await AUTHP.signIn(login,pw)}
+  catch(e){say(({'login-taken':'Логин уже занят','invalid':'Неверный логин или пароль','too-many':'Слишком много попыток. Подождите немного и повторите.','weak':'Пароль слишком простой','network':'Нет соединения. Проверьте интернет.'})[e&&e.code]||'Не удалось войти. Попробуйте ещё раз.');return}
+  S.uid=r.uid;
+  if(mode==='up'){try{await S.db.doc('accounts/'+login).set({login,name,bio:'',ava:'',ts:Date.now(),uid:r.uid})}catch(e){say(errText(e));return}}
+  S.pendPw=pw;S.saved=login;await loadApp();watchAccounts()}
+(async()=>{
+  if(!(window.claude&&window.claude.use)&&window.__soulReady)await Promise.race([window.__soulReady,sleep(20000)]);
+  let db=null;try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){}
+  if(!db){showAuth();say('Хранилище недоступно. Проверьте интернет и обновите страницу. В Claude: откройте страницу, войдя в claude.ai.');return}
+  S.db=db;say('');
+  AUTHP=window.__soulAuth||null;
+  if(AUTHP){let u=null;try{u=await AUTHP.ready()}catch(e){}
+    if(u&&u.login){S.uid=u.uid;S.saved=u.login;await loadApp();watchAccounts()}
+    else{if(u){AUTHP.signOut().catch(()=>{})}S.uid=null;showAuth()}
+    return}
+  try{const u=await window.claude.use('user');S.uid=u&&u.id?await u.id():null}catch(e){S.uid=null}
+  S.saved=LS.get('lumo_me');
+  await loadApp();
+  watchAccounts();
 })();
 }
+</script>
+<script type="module">
+/* Firebase backend: used only when the page runs outside Claude (window.claude is absent). Gives the app the same db API. */
+if(!window.claude){
+try{
+  const V='10.14.1',B=window.__SOUL_CDN||('https://www.gstatic.com/firebasejs/'+V+'/');
+  const [A,H,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const app=A.initializeApp({
+    apiKey:"AIzaSyCGo2VCCktmk03Sy6TDPcboHJ0KSgbpPb8",
+    authDomain:"soullink-31c59.firebaseapp.com",
+    projectId:"soullink-31c59",
+    storageBucket:"soullink-31c59.firebasestorage.app",
+    messagingSenderId:"507573130205",
+    appId:"1:507573130205:web:f2d1e2ee497c92d69a5c34"
+  });
+  const auth=H.getAuth(app);
+  const fs=F.initializeFirestore(app,{experimentalAutoDetectLongPolling:true,ignoreUndefinedProperties:true});
+  if(window.__SOUL_EMU){H.connectAuthEmulator(auth,window.__SOUL_EMU.auth,{disableWarnings:true});F.connectFirestoreEmulator(fs,'127.0.0.1',window.__SOUL_EMU.fs)}
+  const wd=s=>({id:s.id,exists:s.exists(),data:()=>s.exists()?s.data():undefined,metadata:{fromCache:s.metadata.fromCache,hasPendingWrites:s.metadata.hasPendingWrites}});
+  const wq=s=>({docs:s.docs.map(wd),size:s.size,empty:s.empty,metadata:{fromCache:s.metadata.fromCache}});
+  const MO={includeMetadataChanges:true};
+  const D=path=>{const r=F.doc(fs,path);return{id:r.id,path,
+    get:async()=>wd(await F.getDoc(r)),set:d=>F.setDoc(r,d),update:d=>F.updateDoc(r,d),delete:()=>F.deleteDoc(r),
+    acquire:async()=>({acquired:true}),
+    onSnapshot:(cb,er)=>F.onSnapshot(r,MO,s=>cb(wd(s)),er),collection:c=>Q(path+'/'+c,[])}};
+  const Q=(path,cons)=>({
+    where:(f,o,v)=>Q(path,[...cons,F.where(f,o,v)]),orderBy:(f,d)=>Q(path,[...cons,F.orderBy(f,d||'asc')]),limit:n=>Q(path,[...cons,F.limit(n)]),
+    get:async()=>wq(await F.getDocs(F.query(F.collection(fs,path),...cons))),
+    onSnapshot:(cb,er)=>F.onSnapshot(F.query(F.collection(fs,path),...cons),MO,s=>cb(wq(s)),er),
+    doc:id=>D(path+'/'+(id||F.doc(F.collection(fs,path)).id)),
+    add:async d=>{const r=await F.addDoc(F.collection(fs,path),d);return D(path+'/'+r.id)}});
+  const DB={doc:D,collection:p=>Q(p,[])};
+  const err=c=>{const e=new Error(c);e.code=c;return e};
+  const mapAuth=e=>{const c=String(e&&e.code||'');
+    if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c))return'invalid';
+    if(/too-many/.test(c))return'too-many';if(/network/.test(c))return'network';if(/weak-password/.test(c))return'weak';return'error'};
+  const rnd=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  window.__soulAuth={
+    ready:async()=>{await auth.authStateReady();const u=auth.currentUser;if(!u)return null;
+      const q=await F.getDocs(F.query(F.collection(fs,'logins'),F.where('uid','==',u.uid),F.limit(1)));
+      return{uid:u.uid,login:q.empty?null:q.docs[0].id}},
+    signUp:async(login,pw)=>{const lr=F.doc(fs,'logins',login);
+      let taken=false;try{taken=(await F.getDoc(lr)).exists()}catch(e){throw err('network')}
+      if(taken)throw err('login-taken');
+      const email='u'+rnd()+'@soullink.app';let cred;
+      try{cred=await H.createUserWithEmailAndPassword(auth,email,pw)}catch(e){throw err(mapAuth(e))}
+      try{await F.setDoc(lr,{uid:cred.user.uid,email,ts:Date.now()})}catch(e){try{await H.deleteUser(cred.user)}catch(_){}throw err('login-taken')}
+      return{uid:cred.user.uid}},
+    signIn:async(login,pw)=>{let l;try{l=await F.getDoc(F.doc(fs,'logins',login))}catch(e){throw err('network')}
+      if(!l.exists())throw err('invalid');
+      try{const c=await H.signInWithEmailAndPassword(auth,l.data().email,pw);return{uid:c.user.uid}}catch(e){throw err(mapAuth(e))}},
+    verify:async pw=>{const u=auth.currentUser;if(!u)return false;try{await H.reauthenticateWithCredential(u,H.EmailAuthProvider.credential(u.email,pw));return true}catch(e){return false}},
+    signOut:()=>H.signOut(auth),
+    deleteUser:async()=>{const u=auth.currentUser;if(u)await H.deleteUser(u)}};
+  const USER={id:async()=>auth.currentUser?auth.currentUser.uid:null,can:async()=>true};
+  window.claude={use:async n=>n==='db'?DB:n==='user'?USER:null};
+}catch(e){console.error('Firebase init failed',e)}
+}
+if(window.__soulDone)window.__soulDone();
 </script>
 </body>
 </html>

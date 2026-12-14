@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // login -> technical e-mail of the Firebase account (needed to sign in by login)
+    match /logins/{login} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // public profile: only its owner can create / change / delete it
+    match /accounts/{login} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/logins/$(login)).data.uid == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // private data of one user (saved password, settings, seen stories)
+    match /data/users/{uid}/{rest=**} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // everything else is shared between signed-in users
+    match /friends/{id}  { allow read, write: if signedIn(); }
+    match /follows/{id}  { allow read, write: if signedIn(); }
+    match /reposts/{id}  { allow read, write: if signedIn(); }
+    match /posts/{id}    { allow read, write: if signedIn(); }
+    match /stories/{id}  { allow read, write: if signedIn(); }
+    match /calls/{id}    { allow read, write: if signedIn(); }
+    match /chats/{id}/{rest=**}   { allow read, write: if signedIn(); }
+    match /vids/{id}/{rest=**}    { allow read, write: if signedIn(); }
+    match /banners/{id}/{rest=**} { allow read, write: if signedIn(); }
+  }
+}
