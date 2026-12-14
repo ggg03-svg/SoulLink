@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoulLink</title>
+<meta name="claude:search" content="SoulLink — минималистичный чёрно-белый мессенджер: свой логин и пароль, профиль, друзья, личная переписка, посты с фото и лайками, истории на 24 часа. Крупные жирные заголовки на чёрном фоне, главный экран со сводкой. Похож на Telegram или Instagram в строгом типографском стиле.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--r:0px;--bg:#000;--ink:#fff;--mute:#8f8f8f;--hair:#2e2e2e;--card:#0b0b0b;--hd:Montserrat,"Helvetica Neue",Arial,sans-serif;--bf:Montserrat,"Helvetica Neue",Arial,sans-serif;--fs:1;
+--logo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30' fill='none' stroke='%23fff' stroke-width='1.6'%3E%3Ccircle cx='11' cy='15' r='8'/%3E%3Ccircle cx='19' cy='15' r='8'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 calc(15px*var(--fs))/1.5 var(--bf);overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+.bg{position:fixed;inset:0;z-index:-1;background:#000}
+.glass{background:#000;border:1px solid #fff;border-radius:var(--r)}
+.brand{display:flex;align-items:center;gap:10px;font:800 calc(20px*var(--fs))/1 var(--hd);letter-spacing:-.02em}
+.logo{width:34px;height:34px;flex:none;background:var(--logo) center/contain no-repeat;display:inline-block}
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:#000;z-index:50}
+#boot .brand{font-size:calc(28px*var(--fs))}
+.up{text-transform:uppercase}
+
+/* auth */
+#auth{min-height:100%;max-width:1280px;margin:auto;padding:28px clamp(18px,4vw,48px) 24px;display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto 1fr auto;gap:0 56px}
+.ah,.ah2{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-transform:uppercase;font-size:calc(15px*var(--fs));line-height:1.25}
+.ah{align-items:start;margin-bottom:34px}
+.ah span:nth-child(2),.ah2 span:nth-child(2){text-align:center}
+.ah span:last-child,.ah2 span:last-child{text-align:right}
+.ah2{margin-bottom:6px}
+.ah2 b{display:block;font-weight:700}
+.poster{grid-column:1;grid-row:3;position:relative;align-self:center;padding-block:34px 20px}
+h1{margin:0;font:800 calc(clamp(42px,7.4vw,108px)*var(--fs))/.94 var(--hd);text-transform:uppercase;letter-spacing:-.045em}
+h1 span{display:block}
+h1 span:nth-child(2){margin-left:7%}
+h1 span:nth-child(3){margin-left:14%}
+.arr{position:absolute;right:2%;top:46px;width:clamp(34px,5vw,64px);height:auto}
+.mini{position:absolute;left:0;bottom:-6px;margin:0;font-size:calc(14px*var(--fs));text-transform:uppercase;line-height:1.25}
+.sub{margin:46px 0 0 14%;font:500 calc(clamp(18px,2.4vw,30px)*var(--fs))/1.15 var(--hd);text-transform:uppercase;letter-spacing:-.01em}
+.card{grid-column:2;grid-row:3;align-self:center;padding:0}
+.tabs{display:flex;gap:22px;margin-bottom:22px;border-bottom:1px solid #fff}
+.tabs button{border:0;background:none;padding:0 0 12px;font:600 calc(14px*var(--fs)) var(--hd);text-transform:uppercase;color:var(--mute);min-height:40px;margin-bottom:-1px;border-bottom:3px solid transparent}
+.tabs button.on{color:#fff;border-bottom-color:#fff}
+label{display:block;font-size:calc(12px*var(--fs));color:var(--mute);margin:14px 0 6px;text-transform:uppercase}
+.in{width:100%;padding:12px 14px;border:1px solid #fff;border-radius:var(--r);background:transparent;font-size:calc(16px*var(--fs));min-height:48px;color:#fff}
+.in::placeholder{color:#6f6f6f}
+.in:focus{outline:none;box-shadow:0 0 0 1px #fff}
+textarea.in{resize:vertical;min-height:80px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #fff;border-radius:var(--r);padding:12px 22px;min-height:46px;font:700 calc(13px*var(--fs))/1 var(--hd);text-transform:uppercase;background:#fff;color:#000}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:hover:not(:disabled){background:#000;color:#fff}
+.btn.g{background:transparent;color:#fff}
+.btn.g:hover:not(:disabled){background:#fff;color:#000}
+.btn.w{width:100%;margin-top:22px}
+.btn.s{min-height:36px;padding:8px 14px;font-size:calc(12px*var(--fs))}
+.btn.dng{background:transparent;color:#fff;border-style:dashed}
+.msg{min-height:20px;margin-top:14px;font-size:calc(13px*var(--fs));color:#fff}
+.msg.ok{color:var(--mute)}
+.af{grid-column:1/-1;grid-row:4;display:flex;justify-content:space-between;gap:16px;font-size:calc(14px*var(--fs));margin-top:28px}
+@media(max-width:900px){#auth{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}.poster,.card{grid-column:1;grid-row:auto}.card{margin-top:34px}.ah,.ah2{font-size:calc(12px*var(--fs))}.sub{margin-left:0}.mini{display:none}.ah{margin-bottom:22px}}
+
+/* app */
+#app{height:100%;display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1440px;margin:auto}
+nav{display:flex;flex-direction:column;gap:2px;padding:24px 18px;border-right:1px solid #fff}
+nav .brand{padding:0 0 26px}
+.nb{position:relative;display:flex;align-items:center;gap:12px;border:0;background:none;padding:11px 12px;color:var(--mute);font:600 calc(13px*var(--fs))/1 var(--hd);text-transform:uppercase;min-height:44px;text-align:start}
+.nb svg{width:20px;height:20px;flex:none}
+.nb:hover{color:#fff}
+.nb.on{background:#fff;color:#000}
+.bd{margin-inline-start:auto;min-width:20px;height:20px;padding:0 6px;background:#fff;color:#000;font:700 calc(11px*var(--fs)) var(--hd);display:grid;place-items:center;border:1px solid #fff}
+.nb.on .bd{background:#000;color:#fff;border-color:#000}
+.bd:empty{display:none}
+.mebox{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--hair);background:none}
+.mebox div{line-height:1.25;overflow:hidden;font-size:calc(14px*var(--fs))}
+.mebox small{color:var(--mute)}
+main{height:100%;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.view{flex:1;min-height:0;overflow-y:auto;padding:26px clamp(16px,3.4vw,44px) 44px}
+.vh{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.vh h2{margin:0;font:800 calc(clamp(40px,6vw,84px)*var(--fs))/.92 var(--hd);text-transform:uppercase;letter-spacing:-.045em}
+.av{flex:none;display:grid;place-items:center;font:700 calc(15px*var(--fs)) var(--hd);color:#000;overflow:hidden;border:1px solid #fff;background:#fff}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.muted{color:var(--mute)}
+.empty{padding:30px 20px;text-align:center;color:var(--mute)}
+
+/* home */
+.hm-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:calc(14px*var(--fs));text-transform:uppercase;line-height:1.3}
+.hm-top span:nth-child(2){text-align:center}.hm-top span:last-child{text-align:right}
+.hm-top b{display:block;font-weight:700}
+.hm-h{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:34px 0 36px}
+.hm-h h2{font:800 calc(clamp(46px,9vw,132px)*var(--fs))/.9 var(--hd);text-transform:uppercase;letter-spacing:-.05em;margin:0;overflow-wrap:anywhere}
+.hm-h svg{flex:none;width:clamp(34px,5.4vw,70px);height:auto;margin-top:.4em}
+.st3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #fff}
+.st3 button{border:0;border-right:1px solid var(--hair);background:none;text-align:start;padding:18px 14px 20px 0;margin-right:14px}
+.st3 button:last-child{border-right:0}
+.st3 button:hover b{text-decoration:underline;text-underline-offset:.12em;text-decoration-thickness:3px}
+.st3 b{display:block;font:800 calc(clamp(40px,6.4vw,92px)*var(--fs))/1 var(--hd);letter-spacing:-.04em}
+.st3 span{font-size:calc(13px*var(--fs));text-transform:uppercase}
+.hm-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px;margin-top:44px}
+.hm-cols h3{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding-bottom:12px;border-bottom:1px solid #fff}
+.lnk{border:0;background:none;padding:0;font:600 calc(12px*var(--fs)) var(--hd);text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
+.hr{display:flex;align-items:center;gap:14px;width:100%;border:0;border-bottom:1px solid var(--hair);background:none;padding:14px 0;text-align:start}
+.hr:hover{background:#101010}
+.hr .t{flex:1;overflow:hidden}
+.hr .t b{display:block;font-weight:600}
+.hr .t span{display:block;color:var(--mute);font-size:calc(14px*var(--fs));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr time{font-size:calc(12px*var(--fs));color:var(--mute)}
+.hr .th{width:48px;height:48px;object-fit:cover;flex:none;border:1px solid var(--hair)}
+.hr .dot{width:10px;height:10px;background:#fff;flex:none}
+.hm-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:44px}
+.hm-foot{display:flex;justify-content:space-between;gap:16px;margin-top:56px;font-size:calc(14px*var(--fs))}
+@media(max-width:700px){.hm-cols{grid-template-columns:minmax(0,1fr);gap:34px}.hm-top{font-size:calc(11px*var(--fs))}.st3 span{font-size:calc(11px*var(--fs))}}
+
+/* chats */
+#v-chats{display:grid;grid-template-columns:320px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:20px;padding-bottom:22px}
+.clist{display:flex;flex-direction:column;overflow:hidden}
+.clist .vh{padding:20px 18px 6px;margin-bottom:10px}.clist .vh h2{font-size:calc(clamp(34px,3.6vw,48px)*var(--fs))}
+#chatList{overflow-y:auto;padding:0 0 10px;flex:1}
+.ci{width:100%;display:flex;gap:12px;align-items:center;border:0;border-top:1px solid var(--hair);background:none;padding:12px 18px;text-align:start}
+.ci:hover{background:#111}
+.ci.on{background:#fff;color:#000}
+.ci .t{flex:1;overflow:hidden}
+.ci .n{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.ci .n time{font-size:calc(12px*var(--fs));color:var(--mute);font-weight:400}
+.ci .p{display:block;font-size:calc(14px*var(--fs));color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci.on .p,.ci.on .n time{color:#555}
+.ci .dot{width:10px;height:10px;background:#fff;flex:none}
+.ci.on .dot{background:#000}
+.conv{display:flex;flex-direction:column;overflow:hidden}
+.ch{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #fff}
+.ch .back{display:none}
+.ch button.who{border:0;background:none;display:flex;align-items:center;gap:12px;padding:0;text-align:start}
+#msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:min(78%,520px);padding:9px 14px 7px;border:1px solid #fff;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:#fff;color:#000}
+.m time{display:block;text-align:end;font-size:calc(11px*var(--fs));opacity:.6;margin-top:2px}
+.day{align-self:center;font-size:calc(11px*var(--fs));text-transform:uppercase;color:var(--mute);padding:3px 0;margin:10px 0 4px}
+#sendF{display:flex;gap:10px;padding:12px;border-top:1px solid #fff}
+#sendF textarea{min-height:46px;height:46px;max-height:140px;resize:none}
+.ph{flex:1;display:grid;place-items:center;text-align:center;padding:30px;color:var(--mute)}
+.ph b{display:block;color:#fff;font:800 calc(32px*var(--fs))/1 var(--hd);text-transform:uppercase;letter-spacing:-.03em;margin-bottom:10px}
+
+/* feed */
+.col{max-width:680px;margin:auto}
+.comp{padding:16px;display:flex;gap:12px;margin-bottom:26px}
+.comp .f{flex:1}
+.comp textarea{min-height:60px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row .sp{flex:1}
+.prev{position:relative;margin:8px 0;display:inline-block}
+.prev img{max-height:180px;display:block;border:1px solid #fff}
+.prev button{position:absolute;top:6px;right:6px;border:1px solid #fff;width:30px;height:30px;background:#000;color:#fff}
+.seg{display:inline-flex;border:1px solid #fff}
+.seg button{border:0;background:none;padding:7px 16px;font:600 calc(12px*var(--fs)) var(--hd);text-transform:uppercase;min-height:38px}
+.seg button.on{background:#fff;color:#000}
+.post{padding:18px;margin-bottom:18px}
+.post header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.post header button.who{border:0;background:none;padding:0;display:flex;align-items:center;gap:12px;text-align:start}
+.post header small{display:block;color:var(--mute);font-size:calc(13px*var(--fs))}
+.post p{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.post .pi{width:100%;display:block;margin-bottom:12px;border:1px solid #fff}
+.like{border:1px solid #fff;background:none;padding:6px 12px;display:inline-flex;gap:6px;align-items:center;font-weight:600;min-height:38px}
+.like svg{width:18px;height:18px}
+.like.on{background:#fff;color:#000}
+.x{margin-inline-start:auto;border:0;background:none;color:var(--mute);font-size:calc(12px*var(--fs));padding:8px;text-decoration:underline;text-transform:uppercase}
+
+/* people */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pc{display:flex;align-items:center;gap:12px;padding:14px}
+.pc .t{flex:1;overflow:hidden}
+.pc .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .t small{color:var(--mute)}
+.pc button.who{border:0;background:none;padding:0;display:flex;align-items:center;gap:12px;flex:1;text-align:start;overflow:hidden}
+h3{font:700 calc(14px*var(--fs))/1.2 var(--hd);text-transform:uppercase;margin:34px 0 14px;padding-bottom:10px;border-bottom:1px solid #fff}
+h3 span{color:var(--mute);font-weight:500;margin-left:6px}
+
+/* profile */
+.pro{padding:28px;text-align:center;position:relative;overflow:hidden;background:#000;color:#fff;border:1px solid #fff}
+.pro .av{margin:6px auto 14px;border-width:2px}
+.pro h4{margin:0;font:800 calc(clamp(30px,5vw,44px)*var(--fs))/1 var(--hd);text-transform:uppercase;letter-spacing:-.04em}
+.pro .muted{color:var(--mute)}
+.pro .bio{margin:12px auto 0;max-width:460px;white-space:pre-wrap;overflow-wrap:anywhere}
+.stats{display:flex;justify-content:center;gap:34px;margin:22px 0 4px;padding-top:18px;border-top:1px solid var(--hair)}
+.stats b{display:block;font:800 calc(26px*var(--fs))/1.1 var(--hd);letter-spacing:-.03em}
+.stats small{color:var(--mute);text-transform:uppercase;font-size:calc(11px*var(--fs))}
+.pro .row{justify-content:center;margin-top:18px}
+.edit{padding:22px;margin-top:20px}
+
+/* profile grid */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.tile{position:relative;aspect-ratio:1;border:0;padding:0;background:#111;overflow:hidden;display:block;color:#fff}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .tx{position:absolute;inset:0;padding:10%;display:grid;place-items:center;text-align:center;font:700 calc(clamp(10px,1.8vw,14px)*var(--fs))/1.2 var(--hd);text-transform:uppercase;background:#fff;color:#000;overflow:hidden;overflow-wrap:anywhere}
+.tile .tx span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.tile .hv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(0,0,0,.7);font-weight:700;opacity:0;color:#fff}
+.tile .hv svg{width:20px;height:20px}
+.tile:hover .hv,.tile:focus-visible .hv{opacity:1}
+.tile .ic{position:absolute;top:8px;right:8px;width:18px;height:18px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+.ov .pro .tiles{margin-top:20px;text-align:start}
+#pv{z-index:25}
+#pvBox{position:relative;width:min(100%,560px);max-height:92vh;overflow-y:auto;background:#000;border:1px solid #fff;padding:0}
+#pvBox .post{margin:0;border:0;background:none;padding:18px 18px 14px}
+#pvBox .post header{padding-inline-end:44px}
+
+/* stories */
+#stories{flex:none;display:flex;gap:16px;overflow-x:auto;padding:16px clamp(16px,3.4vw,44px) 14px;scrollbar-width:none;border-bottom:1px solid #fff}
+#stories::-webkit-scrollbar{display:none}
+.stw{position:relative;flex:none}
+.stb{flex:none;width:84px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-size:calc(11px*var(--fs));text-transform:uppercase}
+.ring{padding:3px;background:#fff;display:block}
+.ring.seen{background:#444}
+.ring.none{background:none;border:1px dashed #fff}
+.ring .av{border:2px solid #000}
+.stb .nm{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plus{position:absolute;top:40px;right:6px;width:24px;height:24px;border:2px solid #000;background:#fff;color:#000;font-weight:700;font-size:calc(16px*var(--fs));line-height:1;display:grid;place-items:center;padding:0}
+#sv{position:fixed;inset:0;z-index:26;background:rgba(0,0,0,.96);display:grid;place-items:center}
+#svBox{position:relative;width:min(100vw,420px);height:min(100dvh,760px);background:#000;color:#fff;overflow:hidden;border:1px solid #333}
+.sbars{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;z-index:4}
+.sbars i{flex:1;height:3px;background:rgba(255,255,255,.3);overflow:hidden}
+.sbars b{display:block;height:100%;width:0;background:#fff}
+.sbars .d b{width:100%}
+.sbars .c b{animation:sfill 5s linear forwards}
+@keyframes sfill{from{width:0}to{width:100%}}
+.shd{position:absolute;top:22px;left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:4;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.shd .t{flex:1;overflow:hidden;line-height:1.25}
+.shd small{opacity:.8}
+.shd button{border:1px solid #fff;background:rgba(0,0,0,.6);color:#fff;min-width:40px;height:40px;padding:0 10px;font-size:calc(13px*var(--fs))}
+.smed{position:absolute;inset:0}
+.smed img{width:100%;height:100%;object-fit:contain;display:block}
+.stx{position:absolute;inset:0;display:grid;place-items:center;padding:32px;text-align:center;font:800 calc(clamp(26px,7vw,40px)*var(--fs))/1.05 var(--hd);text-transform:uppercase;letter-spacing:-.03em;overflow-wrap:anywhere;white-space:pre-wrap}
+.scap{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:70px 18px 24px;background:linear-gradient(transparent,rgba(0,0,0,.9));white-space:pre-wrap;overflow-wrap:anywhere}
+.sz{position:absolute;top:0;bottom:0;border:0;background:none;z-index:2;padding:0}
+.sz.l{left:0;width:35%}.sz.r{right:0;width:65%}
+#sc .edit{width:min(100%,440px);margin:0;background:#000}
+
+/* modal + toast */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:16px;z-index:20}
+.ov .pro{width:min(100%,480px);max-height:90vh;overflow-y:auto}
+.cls{position:absolute;top:12px;right:12px;z-index:5;border:1px solid #fff;width:40px;height:40px;background:#000;color:#fff;font-size:calc(20px*var(--fs))}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);padding:12px 20px;background:#fff;color:#000;z-index:60;font-weight:600;font-size:calc(14px*var(--fs))}
+.banner{padding:12px 16px;border:1px dashed #fff;margin-bottom:14px;font-size:calc(14px*var(--fs))}
+
+@media(max-width:860px){
+#app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+nav{order:2;flex-direction:row;padding:4px 4px calc(4px + env(safe-area-inset-bottom));justify-content:space-around;gap:0;border-right:0;border-top:1px solid #fff}
+nav .brand,.mebox{display:none}
+.nb{flex-direction:column;gap:4px;font-size:calc(9.5px*var(--fs));padding:6px 4px;min-height:52px;flex:1;align-items:center}
+.nb .bd{position:absolute;top:2px;right:calc(50% - 20px);margin:0}
+#v-chats{grid-template-columns:minmax(0,1fr);padding:12px}
+#v-chats .conv{display:none}
+#v-chats.open .conv{display:flex}
+#v-chats.open .clist{display:none}
+.ch .back{display:grid}
+.view{padding:18px 16px 30px}
+main:has(#v-chats.open:not([hidden])) #stories{display:none}
+}
+@media(prefers-reduced-motion:reduce){.sbars .c b{animation:none;width:100%}}
+
+/* compact + round */
+body{font-size:calc(14px*var(--fs))}
+.brand{font-size:calc(17px*var(--fs))}.logo{width:28px;height:28px}
+#auth{padding:22px clamp(16px,3.4vw,40px) 18px;grid-template-columns:minmax(0,1fr) 320px;gap:0 44px}
+.ah,.ah2{font-size:calc(12px*var(--fs))}.ah{margin-bottom:22px}
+.poster{padding-block:24px 14px}
+h1{font-size:calc(clamp(34px,5.6vw,80px)*var(--fs))}
+.arr{width:clamp(26px,3.6vw,46px);top:34px}
+.sub{font-size:calc(clamp(15px,1.8vw,22px)*var(--fs));margin-top:30px}
+.mini,.af{font-size:calc(12px*var(--fs))}
+label{font-size:calc(11px*var(--fs));margin:12px 0 5px}
+.in{padding:10px 12px;min-height:42px}
+.btn{min-height:40px;padding:10px 20px;font-size:calc(12px*var(--fs));border-radius:999px}
+.btn.s{min-height:32px;padding:6px 14px;font-size:calc(11px*var(--fs))}
+.btn.w{margin-top:18px}
+.tabs button{font-size:calc(12px*var(--fs));min-height:34px}
+#app{grid-template-columns:200px minmax(0,1fr)}
+nav{padding:20px 14px}nav .brand{padding-bottom:20px}
+.nb{font-size:calc(11.5px*var(--fs));min-height:38px;padding:9px 12px;border-radius:999px}.nb svg{width:17px;height:17px}
+.view{padding:20px clamp(14px,3vw,36px) 36px}
+.vh{margin-bottom:16px}
+.vh h2{font-size:calc(clamp(30px,4.4vw,60px)*var(--fs))}
+.mebox{padding:8px;border-radius:14px}.mebox div{font-size:calc(13px*var(--fs))}
+.empty{padding:22px 16px}
+.hm-top{font-size:calc(11.5px*var(--fs))}
+.hm-h{margin:24px 0 26px}
+.hm-h h2{font-size:calc(clamp(36px,6.4vw,92px)*var(--fs))}
+.hm-h svg{width:clamp(26px,4vw,48px)}
+.st3 button{padding:14px 12px 16px 0}
+.st3 b{font-size:calc(clamp(30px,4.6vw,64px)*var(--fs))}
+.st3 span{font-size:calc(11.5px*var(--fs))}
+.hm-cols{gap:32px;margin-top:32px}
+.hr{padding:10px 0;gap:12px}.hr .t b{font-size:calc(14px*var(--fs))}.hr .t span{font-size:calc(13px*var(--fs))}.hr .th{width:40px;height:40px}
+.hm-act{margin-top:32px}.hm-foot{margin-top:40px;font-size:calc(12px*var(--fs))}
+#v-chats{grid-template-columns:280px minmax(0,1fr);gap:16px}
+.clist .vh{padding:16px 16px 4px}.clist .vh h2{font-size:calc(clamp(28px,3vw,38px)*var(--fs))}
+.ci{padding:10px 14px}
+.ch{padding:12px 14px}
+#msgs{padding:14px}
+.m{padding:7px 12px 5px;font-size:calc(14px*var(--fs));border-radius:16px 16px 16px 4px}
+.m.me{border-radius:16px 16px 4px 16px}
+#sendF{padding:10px;gap:8px}
+#sendF textarea{min-height:42px;height:42px;border-radius:21px;padding:10px 16px}
+#sendF .btn{width:42px;min-height:42px;padding:0;border-radius:50%}
+.ph b{font-size:calc(24px*var(--fs))}
+.col{max-width:600px}
+.comp,.post{padding:14px}.comp{margin-bottom:18px}.post{margin-bottom:14px}
+.seg{border-radius:999px;overflow:hidden}.seg button{padding:6px 14px;font-size:calc(11px*var(--fs));min-height:32px}
+.like{border-radius:999px;min-height:34px;padding:5px 12px;font-size:calc(13px*var(--fs))}
+.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.pc{padding:12px}
+h3{font-size:calc(12px*var(--fs));margin:26px 0 10px}
+.pro{padding:22px}.pro h4{font-size:calc(clamp(26px,4vw,36px)*var(--fs))}.stats b{font-size:calc(22px*var(--fs))}.stats{gap:28px}
+.edit{padding:18px}
+#pSearch{border-radius:999px;padding-inline:18px;max-width:420px!important}
+#stories{padding:12px clamp(14px,3vw,36px) 10px;gap:14px}
+.stb{width:68px;font-size:calc(10px*var(--fs))}.stb .nm{max-width:68px}
+.ring{padding:2px}
+.plus{top:32px;right:2px;width:20px;height:20px;font-size:calc(14px*var(--fs))}
+#svBox{width:min(100vw,380px);height:min(100dvh,680px)}
+.ov .pro{width:min(100%,440px)}
+#toast{font-size:calc(13px*var(--fs));padding:10px 18px;border-radius:999px}
+/* round bits */
+.av,.ring,.ring .av,.ring.none,.plus,.bd,.dot,.ci .dot,.hr .dot,.cls,.prev button,.shd button{border-radius:50%}
+.shd button{min-width:36px;height:36px;padding:0}
+.cls{width:36px;height:36px;font-size:calc(18px*var(--fs))}
+.bd{min-width:18px;height:18px;font-size:calc(10px*var(--fs));border-radius:9px}
+.mebox .av{border-radius:50%}
+@media(max-width:900px){#auth{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+#app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+nav{padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#v-chats{grid-template-columns:minmax(0,1fr)}
+.comp{flex-wrap:wrap}.comp .f{flex-basis:calc(100% - 52px)}
+.nb{font-size:calc(9px*var(--fs));min-height:46px;border-radius:14px}.nb svg{width:18px;height:18px}
+.nb.on{background:#fff}
+#v-chats{padding:10px}
+.view{padding:16px 14px 26px}
+}
+
+/* gray buttons */
+.btn.g,.btn.dng,.like,.prev button,.cls,.shd button{background:#2b2b2b;border-color:#4a4a4a;color:#fff}
+.btn.dng{border-style:dashed;border-color:#6a6a6a}
+.btn.g:hover:not(:disabled),.btn.dng:hover:not(:disabled){background:#fff;color:#000;border-color:#fff}
+.like:hover{background:#3d3d3d}
+.like.on{background:#fff;color:#000;border-color:#fff}
+.seg{border-color:#4a4a4a;background:#2b2b2b}
+.seg button{color:#e6e6e6}
+.seg button.on{background:#fff;color:#000}
+.x,.lnk{background:#2b2b2b;color:#e6e6e6;text-decoration:none;border-radius:999px;padding:6px 12px;font-size:calc(11px*var(--fs))}
+.x:hover,.lnk:hover{background:#fff;color:#000}
+.nb{color:#c4c4c4}.nb:hover{background:#1f1f1f;color:#fff}.nb.on,.nb.on:hover{background:#fff;color:#000}
+.tabs button{color:#b5b5b5}.tabs button.on{color:#fff}
+.hm-cols h3 .lnk{padding:5px 11px}
+
+/* profile v2 + greeting row */
+.pro{padding:0;text-align:start;overflow:hidden}
+.bn{height:clamp(110px,22vw,168px);background:repeating-linear-gradient(135deg,#1b1b1b 0 8px,#111 8px 16px);overflow:hidden;border-bottom:1px solid #fff}
+.bn img{width:100%;height:100%;object-fit:cover;display:block}
+.phd{display:flex;align-items:flex-end;gap:16px;padding:0 20px;margin-top:-40px;position:relative}
+.pro .phd .av{margin:0;border:3px solid #000;box-shadow:none;flex:none}
+.cnt{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;text-align:center;padding-bottom:4px}
+.cnt button,.cnt div{border:0;background:none;padding:6px 2px;color:#fff}
+.cnt button:hover{background:#1c1c1c}
+.cnt b{display:block;font:800 calc(20px*var(--fs))/1.1 var(--hd);letter-spacing:-.03em}
+.cnt small{display:block;font-size:calc(9.5px*var(--fs));text-transform:uppercase;color:var(--mute);overflow-wrap:anywhere}
+.pb{padding:14px 20px 22px}
+.pro h4{margin:0}
+.pro .bio{margin:10px 0 0;max-width:none}
+.pro .row{justify-content:flex-start;margin-top:14px}
+.pb .lst{display:grid;gap:8px;margin-top:14px}
+.ov .pro .cnt{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ov .pro .phd{margin-top:-36px}
+@media(max-width:560px){.cnt{grid-template-columns:repeat(2,minmax(0,1fr))}.phd{padding:0 14px;gap:10px}.pb{padding:12px 14px 18px}}
+#stories{overflow:visible;align-items:center;gap:16px}
+.hello{flex:none;max-width:150px;line-height:1.1;padding-right:16px;border-right:1px solid #fff}
+.hello small{display:block;font-size:calc(11px*var(--fs));text-transform:uppercase;color:var(--mute)}
+.hello b{display:block;font:800 calc(18px*var(--fs))/1.2 var(--hd);letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw{flex:1;display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding-block:2px}
+.sw::-webkit-scrollbar{display:none}
+@media(max-width:560px){.hello{max-width:92px;padding-right:12px}.hello b{font-size:calc(15px*var(--fs))}}
+
+/* profile fixes */
+.phd{align-items:flex-start;margin-top:0}
+.pro .phd .av{margin:-44px 0 0;border:2px solid #fff;box-shadow:0 0 0 4px #000}
+.ov .pro .phd{margin-top:0}
+.cnt{padding:8px 0 0}
+.pb{padding-top:12px}
+.hm-top{margin-bottom:26px}
+
+/* search + calls */
+.srbtn{display:flex;align-items:center;gap:10px;width:100%;max-width:520px;border:1px solid #4a4a4a;background:#2b2b2b;border-radius:999px;color:#d6d6d6;padding:11px 18px;margin-bottom:22px;text-align:start;font-size:calc(14px*var(--fs))}
+.srbtn:hover{background:#3a3a3a;color:#fff}
+#sr{place-items:start center}
+#srBox{width:min(100%,480px);max-height:84vh;overflow-y:auto;margin:6vh 0 0;padding:16px;background:#000}
+#srList{display:grid;gap:8px;margin-top:14px}
+#srList .lst{display:grid;gap:8px}
+#srList .pc{flex-wrap:wrap}#srList .pc .who{flex-basis:100%}#srList .pc .btn{flex:1}.pca{display:contents}
+#srQ{border-radius:999px;padding-inline:18px}
+#ocBox{width:min(100%,380px);margin:0;padding:26px;background:#000}
+#ic{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:12px;padding:12px 14px;background:#000;border:1px solid #fff;width:min(94vw,460px);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.ict{flex:1;line-height:1.25}.ict b{display:block}.ict small{color:var(--mute)}
+a.btn{text-decoration:none}
+.callb{margin-inline-start:auto}
+.callb svg{flex:none}
+.callc{display:flex;align-items:center;gap:12px}
+.m.me .callc .btn{background:#000;border-color:#000}
+@media(max-width:560px){#ic{flex-wrap:wrap}.ict{flex-basis:calc(100% - 70px)}}
+.btn.out{background:#d8232a;border-color:#d8232a;color:#fff}
+.btn.out:hover:not(:disabled){background:#b81c22;border-color:#b81c22;color:#fff}
+.btn.out.arm{background:#ff2d37;border-color:#ff2d37;box-shadow:0 0 0 3px rgba(255,45,55,.35)}
+.rq{flex-wrap:wrap}.rq .who{flex-basis:100%}.rqa{display:flex;gap:8px;width:100%}.rqa .btn{flex:1}
+
+/* settings, video, reposts */
+.mb{position:fixed;top:10px;right:12px;z-index:15;width:40px;height:40px;border-radius:50%;border:1px solid #4a4a4a;background:#2b2b2b;color:#fff;display:grid;place-items:center;padding:0}
+.mb:hover{background:#fff;color:#000}
+#stories{padding-right:64px}
+#v-chats{padding-top:58px}
+#st{place-items:start center}
+#stBox{width:min(100%,520px);max-height:90vh;overflow-y:auto;margin:3vh 0 0;padding:18px;background:#000;display:flex;flex-direction:column}
+.sth{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.sth h3{margin:0;font:800 calc(22px*var(--fs))/1 var(--hd);text-transform:uppercase;letter-spacing:-.03em}
+.stt{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.stt button{border:1px solid #4a4a4a;background:#2b2b2b;color:#d6d6d6;border-radius:999px;padding:8px 14px;font:700 calc(11px*var(--fs)) var(--hd);text-transform:uppercase;min-height:34px}
+.stt button.on{background:#fff;color:#000;border-color:#fff}
+.sg{padding:14px 0;border-top:1px solid var(--hair)}.sg:first-child{border-top:0;padding-top:0}
+.sg h5{margin:0 0 4px;font:700 calc(12px*var(--fs)) var(--hd);text-transform:uppercase;color:var(--mute)}
+.sg p{margin:4px 0 10px;font-size:calc(13px*var(--fs));color:var(--mute)}
+.sgr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sgr .btn{flex:none}
+.chip{border:1px solid #4a4a4a;background:#2b2b2b;color:#fff;border-radius:999px;padding:8px 16px;min-height:38px;font-size:calc(13px*var(--fs))}
+.chip.on{background:#fff;color:#000;border-color:#fff}
+.sgv{font:800 calc(18px*var(--fs)) var(--hd);min-width:56px;text-align:center}
+.pwv{font:600 calc(15px*var(--fs))/1.2 "Courier New",monospace;padding:10px 12px;border:1px solid #4a4a4a;border-radius:12px;background:#111;flex:1;overflow-wrap:anywhere}
+.lkb{display:flex;gap:8px;align-items:center}
+.lkb input{flex:1;border-radius:999px;padding-inline:16px;font-size:calc(13px*var(--fs));min-height:42px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0}
+.tg span{font-size:calc(14px*var(--fs))}.tg small{display:block;color:var(--mute);font-size:calc(12px*var(--fs))}
+.sw2{flex:none;width:48px;height:28px;border-radius:999px;border:1px solid #4a4a4a;background:#2b2b2b;position:relative;padding:0}
+.sw2::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#9a9a9a;transition:transform .15s}
+.sw2[aria-pressed=true]{background:#fff;border-color:#fff}.sw2[aria-pressed=true]::after{transform:translateX(20px);background:#000}
+.stf{margin-top:auto;padding-top:16px;border-top:1px solid var(--hair)}.stf .btn{width:100%}
+.btn.out.wide{width:100%}
+.vp{position:relative;display:block;border:1px solid #4a4a4a;padding:0;background:#111;width:100%;max-width:340px;color:#fff;overflow:hidden}
+.vp img{display:block;width:100%;max-height:420px;object-fit:contain;background:#000}
+.vp .pl{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.25)}
+.vp .pl::before{content:"";width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.65) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/26px no-repeat;border:2px solid #fff}
+.vp.on .pl{opacity:0}.vp.ld .pl{opacity:.5;animation:pul 1s infinite}
+@keyframes pul{50%{opacity:1}}
+.post .vp{margin-bottom:12px;max-width:100%}
+.vmsg{display:grid;gap:8px;justify-items:start}.vmsg .vp{max-width:260px}
+.m .lk{border:1px solid currentColor;background:none;padding:6px 10px;font:600 calc(12px*var(--fs)) var(--hd);text-transform:uppercase;border-radius:999px}
+.att{width:42px;min-height:42px;padding:0;border-radius:50%;flex:none;margin:0}
+#sendF .att svg{width:20px;height:20px}
+.prev .pvb{position:absolute;left:6px;bottom:6px;background:#000;color:#fff;padding:2px 6px;font-size:calc(11px*var(--fs))}
+.tile .rpb,.tile .pb2{position:absolute;top:6px;left:6px;width:22px;height:22px;background:rgba(0,0,0,.7);border-radius:50%;display:grid;place-items:center;color:#fff}
+.tile .rpb svg,.tile .pb2 svg{width:13px;height:13px}
+.tile .hv:empty{display:none}
+.like svg{flex:none}
+.ar{display:flex;gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--hair);background:none;padding:10px 0;text-align:start}
+.ar .ai{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#2b2b2b}.ar .ai svg{width:16px;height:16px}
+.ar span.t{flex:1;overflow:hidden;font-size:calc(14px*var(--fs))}.ar b{font-weight:600}.ar small{display:block;color:var(--mute);font-size:calc(12px*var(--fs))}
+.sumr{display:flex;gap:18px;margin-bottom:8px;font:700 calc(14px*var(--fs)) var(--hd)}.sumr span{display:inline-flex;gap:6px;align-items:center}.sumr svg{width:16px;height:16px}
+#ov.top{z-index:30}
+.cnt{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ov .pro .cnt{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:560px){.cnt{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html.light{filter:invert(1) hue-rotate(180deg)}
+@media(max-width:560px){.cnt small{font-size:calc(8.5px*var(--fs));letter-spacing:-.03em;overflow-wrap:normal}}
+html.light .btn.out,html.light img,html.light video,html.light canvas{filter:invert(1) hue-rotate(180deg)}
+.sth h3{flex:1}
+.stm{display:flex;align-items:center;gap:12px;width:100%;border:1px solid #4a4a4a;background:#2b2b2b;color:#fff;border-radius:16px;padding:16px 18px;text-align:start;margin-bottom:10px}
+.stm:hover{background:#3a3a3a}
+.stm .t{flex:1}.stm b{display:block;font:700 15px var(--hd)}.stm small{display:block;color:#a8a8a8;font-size:12px;margin-top:2px}
+.stm::after{content:"›";font-size:22px;color:#a8a8a8}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<div id="boot"><div class="brand"><span class="logo"></span>SoulLink</div></div>
+
+<section id="auth" hidden>
+  <div class="ah"><span class="logo"></span><span>2026</span><span>Мессенджер</span></div>
+  <div class="ah2"><span>От:<b>SoulLink</b></span><span>Статус: <b>онлайн</b></span><span>Пн – Вс<b>24 / 7</b></span></div>
+  <div class="poster">
+    <svg class="arr" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="7" aria-hidden="true"><path d="M52 12 12 52M12 22v30h30"/></svg>
+    <h1><span>Общайся</span><span>Делись</span><span>SoulLink</span></h1>
+    <p class="sub">Переписка и посты<br>в одном месте</p>
+    <p class="mini">Профиль<br>Друзья<br>Истории</p>
+  </div>
+  <form id="authF" class="card" autocomplete="on">
+    <div class="tabs" role="tablist">
+      <button type="button" class="on" data-tab="in">Вход</button>
+      <button type="button" data-tab="up">Регистрация</button>
+    </div>
+    <div id="nameW" hidden><label for="aName">Имя</label><input id="aName" class="in" maxlength="40" placeholder="Как вас зовут"></div>
+    <label for="aLogin">Логин</label>
+    <input id="aLogin" class="in" autocomplete="username" maxlength="20" placeholder="например, denis_l" autocapitalize="off" spellcheck="false">
+    <label for="aPass">Пароль</label>
+    <input id="aPass" class="in" type="password" autocomplete="current-password" placeholder="Не меньше 6 символов">
+    <button class="btn w" id="aBtn" type="submit">Войти</button>
+    <div class="msg" id="aMsg"></div>
+  </form>
+  <div class="af"><span>#soullink</span><span>Свой логин, свой круг общения</span></div>
+</section>
+
+<section id="app" hidden>
+  <button id="menuBtn" class="mb" data-act="menu" aria-label="Настройки"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav>
+    <div class="brand"><span class="logo"></span>SoulLink</div>
+    <button class="nb" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Главная</button>
+    <button class="nb" data-go="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Чаты<span class="bd" id="bdChats"></span></button>
+    <button class="nb" data-go="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>Лента</button>
+    <button class="nb" data-go="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>Люди<span class="bd" id="bdPeople"></span></button>
+    <button class="nb" data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Профиль</button>
+    <div class="mebox glass" id="meBox"></div>
+  </nav>
+  <main>
+    <div id="stories" aria-label="Истории"></div>
+    <div class="view" id="v-home"></div>
+    <div class="view" id="v-chats">
+      <div class="clist glass">
+        <div class="vh"><h2>Чаты</h2></div>
+        <div id="chatList"></div>
+      </div>
+      <div class="conv glass">
+        <div class="ph" id="convPh"><div><b>Выберите чат</b>Переписываться можно с друзьями. Найдите людей во вкладке «Люди».</div></div>
+        <div class="ch" id="convH" hidden></div>
+        <div id="msgs" hidden></div>
+        <form id="sendF" hidden><label class="btn g att" aria-label="Отправить видео"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2.5v9L17 14"/></svg><input type="file" id="sendVid" accept="video/*" hidden></label><textarea id="sendT" class="in" placeholder="Сообщение…" maxlength="4000" rows="1"></textarea><button class="btn" aria-label="Отправить"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
+      </div>
+    </div>
+
+    <div class="view" id="v-feed" hidden><div class="col">
+      <div class="vh"><h2>Лента</h2><div class="seg"><button class="on" data-feed="all">Все</button><button data-feed="fr">Подписки</button></div></div>
+      <div id="roBanner" class="banner" hidden>У вас доступ только на просмотр: писать и публиковать нельзя. Владелец может дать вам доступ «Участник» (Contributor) в меню «Поделиться».</div>
+      <form class="glass comp" id="postF">
+        <div id="compAv"></div>
+        <div class="f">
+          <textarea id="postT" class="in" placeholder="Что нового?" maxlength="3000"></textarea>
+          <div id="postPrev"></div>
+          <div class="row"><label class="btn g s" style="margin:0">Фото<input type="file" id="postImg" accept="image/*" hidden></label><label class="btn g s" style="margin:0">Видео<input type="file" id="postVid" accept="video/*" hidden></label><span class="sp"></span><button class="btn s" id="postBtn">Опубликовать</button></div>
+        </div>
+      </form>
+      <div id="posts"></div>
+    </div></div>
+
+    <div class="view" id="v-people" hidden>
+      <div class="vh"><h2>Люди</h2></div>
+      <input id="pSearch" class="in" placeholder="Поиск по имени или логину" style="max-width:520px">
+      <div id="reqW"></div>
+      <h3>Друзья <span id="frN"></span></h3>
+      <div class="grid" id="frList"></div>
+    </div>
+
+    <div class="view" id="v-profile" hidden><div class="col">
+      <div class="glass pro" id="myPro"></div>
+      <form class="glass edit" id="editF" hidden>
+        <h3 style="margin-top:0">Редактировать профиль</h3>
+        <label for="eName">Имя</label><input id="eName" class="in" maxlength="40">
+        <label for="eBio">О себе</label><textarea id="eBio" class="in" maxlength="300"></textarea>
+        <label>Аватар</label>
+        <div class="row"><label class="btn g s" style="margin:0">Загрузить фото<input type="file" id="eAva" accept="image/*" hidden></label><button type="button" class="btn g s" id="eAvaDel">Убрать</button></div>
+        <label>Баннер за аватаркой: фото или видео до 5 секунд</label>
+        <div class="row"><label class="btn g s" style="margin:0">Выбрать файл<input type="file" id="eBan" accept="image/*,video/*" hidden></label><button type="button" class="btn g s" id="eBanDel">Убрать</button></div>
+        <div class="muted" id="banMsg" style="font-size:calc(12px*var(--fs));margin-top:6px"></div>
+        <div class="row" style="margin-top:16px"><button class="btn">Сохранить</button><button type="button" class="btn g" data-act="editclose">Отмена</button></div>
+      </form>
+      <h3>Лайки и репосты</h3>
+      <div id="myAct"></div>
+      <h3>Мои публикации</h3>
+      <div id="myPosts"></div>
+    </div></div>
+  </main>
+</section>
+
+<div class="ov" id="st" hidden><div class="glass" id="stBox"><div class="sth"><button class="btn g s" id="stBack" data-stt="home" aria-label="Назад" hidden>←</button><h3 id="stTitle">Настройки</h3><button class="btn g s" data-act="closest" aria-label="Закрыть">✕</button></div>
+  <div id="stBody"></div><div class="stf" id="stFoot"></div></div></div>
+<div class="ov" id="sr" hidden><div class="glass edit" id="srBox"><div class="row"><input id="srQ" class="in" placeholder="Имя или ник" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1"><button class="btn g s" data-act="closesr">Закрыть</button></div><div id="srList"></div></div></div>
+<div class="ov" id="oc" hidden><div class="glass edit" id="ocBox"></div></div>
+<div id="ic" hidden></div>
+<div class="ov" id="ov" hidden><div class="glass pro" id="ovBox"></div></div>
+<div class="ov" id="pv" hidden><div class="glass" id="pvBox"></div></div>
+<div class="ov" id="sc" hidden><form class="glass edit" id="scF">
+  <h3 style="margin-top:0">Новая история</h3>
+  <div class="row"><label class="btn g s" style="margin:0">Выбрать фото<input type="file" id="scImg" accept="image/*" hidden></label><span class="muted" style="font-size:calc(13px*var(--fs))">или только текст</span></div>
+  <div id="scPrev"></div>
+  <label for="scT">Подпись</label><textarea id="scT" class="in" maxlength="200" placeholder="Что у вас нового?"></textarea>
+  <div class="row" style="margin-top:16px"><button class="btn" id="scBtn">Опубликовать</button><button type="button" class="btn g" data-act="closesc">Отмена</button></div>
+  <div class="muted" style="font-size:calc(13px*var(--fs));margin-top:12px">История видна друзьям 24 часа.</div>
+</form></div>
+<div id="sv" hidden><div id="svBox"></div></div>
+<div id="toast" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const S={db:null,me:null,acc:{},fr:{},chats:{},uid:null,saved:null,appSeenBy:{},follows:{},frAll:{},ban:{},calls:[],call:null,unCall:null,posts:[],stories:[],seen:{},sv:null,svM:{},svOrder:[],simg:null,cur:null,msgs:[],un:[],unMsg:null,view:'chats',feed:'all',q:'',img:null,ro:false,reading:false};
+const FONTS={mont:'Montserrat,"Helvetica Neue",Arial,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'"Courier New",ui-monospace,Menlo,monospace',sys:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'};
+const FS_STEPS=[.85,.92,1,1.1,1.2,1.3];
+const PF={fs:1,theme:'dark',lang:'ru',font:'mont'};
+try{Object.assign(PF,JSON.parse(LS.get('soul_prefs')||'{}'))}catch(e){}
+const L=(ru,en)=>PF.lang==='en'?en:ru;
+const LOC=()=>PF.lang==='en'?'en-US':'ru-RU';
+S.reps={};S.appPw={};S.vdraft=null;
+const VID=/^[a-z0-9]{8,24}$/,PID=/^[A-Za-z0-9_-]{3,60}$/;
+const ICON_REP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>';
+const ICON_SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>';
+const ICON_PLAY='<span class="pb2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
+const ICON_HEART='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+
+let tT;
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tT);tT=setTimeout(()=>e.hidden=true,2600)}
+function errText(e){const c=e&&e.code;if(c==='invalid_argument')return'Нет прав на запись. Попросите владельца дать доступ «Участник».';if(c==='quota_exceeded')return'Хранилище заполнено.';return'Не удалось сохранить, попробуйте ещё раз.'}
+
+const pid=(a,b)=>a<b?a+'~'+b:b+'~'+a;
+const other=d=>d.a===S.me?d.b:d.a;
+const A=l=>S.acc[l]||{login:l,name:l};
+const okImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+function hue(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h}
+function av(l,sz){sz=Math.round(sz*.8);const a=A(l);const P=[['#fff','#000'],['#000','#fff'],['#2b2b2b','#fff']][hue(l)%3];const st=`width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.4)}px;background:${P[0]};color:${P[1]}`;
+  return `<span class="av" style="${st}">${okImg(a.ava)?`<img alt="" src="${esc(a.ava)}">`:esc((a.name||l).trim().slice(0,1).toUpperCase())}</span>`}
+function tm(ts){if(!ts)return'';const d=new Date(ts),n=new Date();const hm=d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
+  if(d.toDateString()===n.toDateString())return hm;const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return'вчера';
+  return d.toLocaleDateString(LOC(),{day:'numeric',month:'short'})}
+function day(ts){const d=new Date(ts),n=new Date();if(d.toDateString()===n.toDateString())return'Сегодня';return d.toLocaleDateString(LOC(),{day:'numeric',month:'long',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})}
+function rel(o){const d=S.fr[pid(S.me,o)];if(!d)return'none';if(d.status==='friends')return'friends';return d.from===S.me?'out':'in'}
+const friends=()=>Object.values(S.fr).filter(d=>d.status==='friends').map(other);
+
+/* crypto */
+const enc=s=>new TextEncoder().encode(s);
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPw(pw,salt){const k=await crypto.subtle.importKey('raw',enc(pw),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc(salt),iterations:150000,hash:'SHA-256'},k,256))}
+
+/* images */
+function shrink(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let out=c.toDataURL('image/jpeg',q);if(out.length>200000)out=c.toDataURL('image/jpeg',.5);res(out)};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+
+/* ---------- auth ---------- */
+let mode='in';
+function setMode(m){mode=m;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===m));
+  $('nameW').hidden=m!=='up';$('aBtn').textContent=m==='up'?'Создать аккаунт':'Войти';$('aPass').autocomplete=m==='up'?'new-password':'current-password';say('')}
+function say(t,ok){const e=$('aMsg');e.textContent=t;e.classList.toggle('ok',!!ok)}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.tab)));
+
+$('authF').addEventListener('submit',async e=>{e.preventDefault();
+  if(!S.db){say('Хранилище недоступно. Откройте страницу, войдя в claude.ai.');return}
+  const login=$('aLogin').value.trim().toLowerCase(),pw=$('aPass').value,name=$('aName').value.trim();
+  if(!/^[a-z0-9_.]{3,20}$/.test(login)){say('Логин: 3–20 латинских букв, цифр, «_» или «.»');return}
+  if(pw.length<6){say('Пароль должен быть не короче 6 символов');return}
+  if(mode==='up'&&!name){say('Укажите имя');return}
+  const btn=$('aBtn');btn.disabled=true;say(mode==='up'?'Создаю аккаунт…':'Проверяю…',true);
+  try{
+    if(mode==='up'){
+      const ref=S.db.doc('accounts/'+login);
+      const l=await ref.acquire({holder:login+Math.random(),ttlMs:8000});
+      if(!l.acquired){say('Этот логин сейчас занимают, выберите другой');return}
+      const ex=await ref.get();if(ex.exists){say('Логин уже занят');return}
+      const salt=hex(crypto.getRandomValues(new Uint8Array(16)));const hash=await hashPw(pw,salt);
+      await S.db.doc('auth/'+login).set({salt,hash});
+      await ref.set({login,name,bio:'',ava:'',ts:Date.now()});
+      enter(login,pw);
+    }else{
+      const s=await S.db.doc('auth/'+login).get();
+      if(!s.exists){say('Неверный логин или пароль');return}
+      const d=s.data();if(await hashPw(pw,d.salt)!==d.hash){say('Неверный логин или пароль');return}
+      enter(login,pw);
+    }
+  }catch(err){say(errText(err))}finally{btn.disabled=false}
+});
+
+/* ---------- app ---------- */
+function enter(login,pw){if(pw)savePw(login,pw);S.me=login;S.saved=login;loadSeen();LS.set('lumo_me',login);$('aPass').value='';$('boot').hidden=true;$('auth').hidden=true;$('app').hidden=false;subscribe();go('home');checkWrite();saveApp(true);if(S.deep){const d=S.deep;S.deep=null;setTimeout(()=>{if(S.acc[d]&&d!==S.me)openUser(d)},900)}}
+async function checkWrite(){try{const u=await window.claude.use('user');const w=u?await u.can('data.write'):null;S.ro=w===false;$('roBanner').hidden=!S.ro}catch(e){}}
+function logout(){if(S.me){delete S.appPw[S.me];LS.set('soul_pw_'+S.me,null)}$('st').hidden=true;S.outArm=false;S.delArm=false;S.pwShow=false;S.reps={};S.un.forEach(f=>{try{f()}catch(e){}});S.un=[];closeChat();S.me=null;S.fr={};S.frAll={};S.follows={};S.ban={};S.calls=[];renderIncoming();S.chats={};S.posts=[];S.stories=[];closeStory();closeSc();LS.set('lumo_me',null);S.saved=null;saveApp(true);$('app').hidden=true;$('auth').hidden=false;setMode('in');say('Вы вышли из аккаунта',true)}
+
+function subscribe(){const db=S.db,me=S.me;
+  const fail=e=>toast(e&&e.code==='revoked'?'Связь с хранилищем потеряна':'Ошибка загрузки данных');
+  S.un.push(db.collection('friends').limit(2000).onSnapshot(mergeFr,fail));
+  S.un.push(db.collection('follows').limit(3000).onSnapshot(s=>{S.follows={};s.docs.forEach(d=>S.follows[d.id]=d.data());optApply('fo',S.follows);renderAll()},fail));
+  S.un.push(db.collection('chats').where('users','array-contains',me).onSnapshot(s=>{S.chats={};s.docs.forEach(d=>S.chats[d.id]=d.data());renderChats();renderHome();renderBadges();markRead()},fail));
+  S.un.push(db.collection('reposts').limit(3000).onSnapshot(s=>{S.reps={};s.docs.forEach(d=>S.reps[d.id]=d.data());optApply('rp',S.reps);renderAll()},fail));
+  S.un.push(db.collection('calls').where('to','==',me).onSnapshot(s=>{S.calls=s.docs.map(d=>({id:d.id,...d.data()}));renderIncoming()},fail));
+  S.un.push(db.collection('stories').orderBy('ts','desc').limit(300).onSnapshot(s=>{S.stories=s.docs.map(d=>({id:d.id,...d.data()}));renderStories()},fail));
+  S.un.push(db.collection('posts').orderBy('ts','desc').limit(200).onSnapshot(s=>{S.posts=s.docs.map(d=>({id:d.id,...d.data()}));renderFeed();renderHome();renderProfile();if(S.pv)openPost(S.pv);if(S.ovUser)openUser(S.ovUser)},fail));
+}
+/* optimistic overrides: кнопка меняется сразу, не дожидаясь ответа сервера */
+const OPT={};
+function optSet(kind,id,v){OPT[kind+id]={kind,id,v,exp:Date.now()+15000}}
+function optApply(kind,map){const now=Date.now();Object.keys(OPT).forEach(k=>{const o=OPT[k];if(o.kind!==kind)return;
+  const cur=map[o.id],same=o.v===null?!cur:(cur&&cur.status===o.v.status&&cur.from===o.v.from);
+  if(now>o.exp||same){delete OPT[k];return}
+  if(o.v===null)delete map[o.id];else map[o.id]=o.v})}
+function mergeFr(s){S.frAll={};S.fr={};s.docs.forEach(d=>{const v=d.data();S.frAll[d.id]=v;if(v.a===S.me||v.b===S.me)S.fr[d.id]=v});optApply('fr',S.frAll);optApply('fr',S.fr);renderAll()}
+const followersOf=l=>Object.values(S.follows).filter(f=>f.to===l).map(f=>f.from);
+const followingOf=l=>Object.values(S.follows).filter(f=>f.from===l).map(f=>f.to);
+const friendsOf=l=>Object.values(S.frAll).filter(d=>d.status==='friends'&&(d.a===l||d.b===l)).map(d=>d.a===l?d.b:d.a);
+const likesOf=l=>S.posts.reduce((n,p)=>n+(p.author===l&&Array.isArray(p.likes)?p.likes.length:0),0);
+const seeLikes=l=>l===S.me||!A(l).hideLikes,seeReps=l=>l===S.me||!A(l).hideReposts;
+const repCount=id=>Object.values(S.reps).filter(r=>r.post===id).length;
+const repostsOf=l=>Object.values(S.reps).filter(r=>r.author===l).length;
+const hasRep=id=>!!S.reps[S.me+'~'+id];
+async function repost(id){const p=S.posts.find(x=>x.id===id);if(!p)return;if(p.author===S.me){toast(L('Свой пост репостить не нужно','You cannot repost your own post'));return}
+  const key=S.me+'~'+id,old=S.reps[key];
+  if(old){delete S.reps[key];optSet('rp',key,null);renderAll();try{await S.db.doc('reposts/'+key).delete()}catch(e){delete OPT['rp'+key];S.reps[key]=old;renderAll();toast(errText(e))}return}
+  const v={by:S.me,post:id,author:p.author,ts:Date.now()};S.reps[key]=v;optSet('rp',key,v);renderAll();toast(L('Репост добавлен в ваш профиль','Reposted to your profile'));
+  try{await S.db.doc('reposts/'+key).set(v)}catch(e){delete OPT['rp'+key];delete S.reps[key];renderAll();toast(errText(e))}}
+const isFollowing=o=>!!S.follows[S.me+'~'+o];
+async function follow(o){const id=S.me+'~'+o,v={from:S.me,to:o,ts:Date.now()};if(S.follows[id])return;
+  S.follows[id]=v;optSet('fo',id,v);renderAll();toast('Вы подписались');
+  try{await S.db.doc('follows/'+id).set(v)}catch(e){delete OPT['fo'+id];delete S.follows[id];renderAll();toast(errText(e))}}
+async function unfollow(o){const id=S.me+'~'+o,old=S.follows[id];
+  delete S.follows[id];optSet('fo',id,null);renderAll();toast('Вы отписались');
+  try{await S.db.doc('follows/'+id).delete()}catch(e){delete OPT['fo'+id];if(old)S.follows[id]=old;renderAll();toast(errText(e))}}
+function renderAll(){if(!S.me)return;renderIncoming();if(!$('sr').hidden)renderSearch();renderMe();renderStories();renderHome();renderChats();renderConvHead();renderFeed();renderPeople();renderProfile();renderAct();renderBadges();if(!$('ov').hidden&&S.ovUser)openUser(S.ovUser);if(S.pv&&!$('pv').hidden)openPost(S.pv);if(!$('st').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#stBody input')))renderSettings()}
+
+const VIEWS=['home','chats','feed','people','profile'];
+function go(v){if(!VIEWS.includes(v))v='home';S.view=v;$('stories').hidden=!(v==='home'||v==='feed');
+  VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
+  document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
+  if(v==='profile'){if(S.editing)setEdit(false);else fillEdit()}markRead()}
+
+function renderMe(){const a=A(S.me);$('meBox').innerHTML=av(S.me,38)+`<div><b>${esc(a.name)}</b><br><small>@${esc(S.me)}</small></div>`;$('compAv').innerHTML=av(S.me,42)}
+function unread(c){return c&&c.lastFrom&&c.lastFrom!==S.me&&(c.lastTs||0)>((c.read||{})[S.me]||0)}
+function renderBadges(){const u=Object.values(S.chats).filter(unread).length;$('bdChats').textContent=u||'';
+  const r=Object.values(S.fr).filter(d=>d.status==='pending'&&d.from!==S.me).length;$('bdPeople').textContent=r||''}
+
+/* chats */
+function renderChats(){if(!S.me)return;const set=new Set(friends());Object.values(S.chats).forEach(c=>set.add(c.users.find(u=>u!==S.me)||S.me));
+  const rows=[...set].map(o=>({o,c:S.chats[pid(S.me,o)]})).sort((x,y)=>((y.c&&y.c.lastTs)||0)-((x.c&&x.c.lastTs)||0));
+  $('chatList').innerHTML=rows.length?rows.map(({o,c})=>`<button class="ci${S.cur===o?' on':''}" data-chat="${esc(o)}">${av(o,48)}<span class="t"><span class="n"><span>${esc(A(o).name)}</span><time>${c?tm(c.lastTs):''}</time></span><span class="p">${c?(c.lastFrom===S.me?'Вы: ':'')+esc(c.last):'Напишите первым'}</span></span>${unread(c)?'<span class="dot"></span>':''}</button>`).join('')
+  :'<div class="empty">Пока нет друзей.<br><br><button class="btn s" data-go="people">Найти людей</button></div>'}
+function renderConvHead(){if(!S.cur)return;const o=S.cur,r=rel(o);
+  $('convH').innerHTML=`<button class="btn g s back" data-act="back" aria-label="Назад">←</button><button class="who" data-user="${esc(o)}">${av(o,42)}<span><b>${esc(A(o).name)}</b><br><small class="muted">@${esc(o)}</small></span></button>${r==='friends'?`<button class="btn s callb" data-call="${esc(o)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Позвонить</button>`:''}`;
+  $('sendF').hidden=r!=='friends';if(r!=='friends'&&!$('msgs').querySelector('.note'))$('msgs').insertAdjacentHTML('beforeend','<div class="day note">Писать можно только друзьям</div>')}
+function openChat(o){if(S.cur===o){go('chats');$('v-chats').classList.add('open');return}
+  closeChat();S.cur=o;go('chats');$('v-chats').classList.add('open');
+  $('convPh').hidden=true;$('convH').hidden=false;$('msgs').hidden=false;$('msgs').innerHTML='<div class="empty">Загрузка…</div>';
+  renderConvHead();renderChats();
+  const id=pid(S.me,o);const t=setTimeout(()=>{if(S.cur===o&&!S.msgs.length)$('msgs').innerHTML='<div class="empty">Не удаётся загрузить сообщения. Проверьте соединение.</div>'},10000);
+  S.unMsg=S.db.collection('chats/'+id+'/m').orderBy('ts','desc').limit(300).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(t);S.msgs=s.docs.map(d=>d.data()).reverse();renderMsgs();markRead()},e=>{clearTimeout(t);$('msgs').innerHTML='<div class="empty">Ошибка загрузки сообщений</div>'});
+  if(matchMedia('(min-width:861px)').matches)$('sendT').focus()}
+function closeChat(){if(S.unMsg){S.unMsg();S.unMsg=null}S.cur=null;S.msgs=[];$('v-chats').classList.remove('open');$('convPh').hidden=false;$('convH').hidden=true;$('msgs').hidden=true;$('sendF').hidden=true}
+function renderMsgs(){const box=$('msgs');const stick=box.scrollHeight-box.scrollTop-box.clientHeight<120;let last='';
+  box.innerHTML=S.msgs.length?S.msgs.map(m=>{const d=day(m.ts);const sep=d!==last?`<div class="day">${esc(d)}</div>`:'';last=d;
+    return sep+`<div class="m${m.from===S.me?' me':''}">${msgBody(m)}<time>${new Date(m.ts).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}</time></div>`}).join(''):'<div class="empty">Сообщений пока нет. Скажите «Привет» 👋</div>';
+  if(rel(S.cur)!=='friends')box.insertAdjacentHTML('beforeend','<div class="day note">Писать можно только друзьям</div>');
+  if(stick||S.firstLoad!==S.cur){box.scrollTop=box.scrollHeight;S.firstLoad=S.cur}}
+async function markRead(){if(!S.cur||S.view!=='chats'||S.reading||document.hidden)return;const id=pid(S.me,S.cur),c=S.chats[id];if(!unread(c))return;
+  S.reading=true;try{await S.db.doc('chats/'+id).update({read:{[S.me]:Date.now()}})}catch(e){}S.reading=false}
+document.addEventListener('visibilitychange',markRead);
+let sending=false;
+async function send(){const text=$('sendT').value.trim();if(!text||!S.cur||sending)return;if(rel(S.cur)!=='friends'){toast('Сначала добавьте в друзья');return}
+  sending=true;const o=S.cur,id=pid(S.me,o),ts=Date.now();
+  try{await S.db.doc('chats/'+id+'/m/'+ts.toString(36)+Math.random().toString(36).slice(2,6)).set({from:S.me,text,ts});
+    $('sendT').value='';$('sendT').style.height='';
+    const last=text.slice(0,140);
+    if(S.chats[id])await S.db.doc('chats/'+id).update({last,lastTs:ts,lastFrom:S.me,read:{[S.me]:ts}});
+    else await S.db.doc('chats/'+id).set({users:[S.me,o].sort(),last,lastTs:ts,lastFrom:S.me,read:{[S.me]:ts}});
+  }catch(e){toast(errText(e))}sending=false}
+$('sendF').addEventListener('submit',e=>{e.preventDefault();send()});
+$('sendT').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+$('sendT').addEventListener('input',e=>{const t=e.target;t.style.height='46px';t.style.height=Math.min(t.scrollHeight,140)+'px'});
+
+/* feed */
+function mediaHtml(p){if(p.vid&&VID.test(String(p.vid))&&okImg(p.poster))return vpHtml(p.vid,p.poster);return okImg(p.img)?`<img class="pi" alt="" src="${esc(p.img)}">`:''}
+function postHtml(p){const mine=p.author===S.me,likes=Array.isArray(p.likes)?p.likes:[],on=likes.includes(S.me),nr=repCount(p.id),ron=hasRep(p.id);
+  return `<article class="glass post"><header><button class="who" data-user="${esc(p.author)}">${av(p.author,44)}<span><b>${esc(A(p.author).name)}</b><small>@${esc(p.author)} · ${tm(p.ts)}</small></span></button></header>
+  ${p.text?`<p>${esc(p.text)}</p>`:''}${mediaHtml(p)}
+  <div class="row"><button class="like${on?' on':''}" data-like="${esc(p.id)}" aria-pressed="${on}" aria-label="Лайк">${ICON_HEART}${(seeLikes(p.author)&&likes.length)||''}</button><button class="like${ron?' on':''}" data-rep="${esc(p.id)}" aria-pressed="${ron}" aria-label="Репост">${ICON_REP}${(seeReps(p.author)&&nr)||''}</button><button class="like" data-share="${esc(p.id)}" aria-label="Отправить другу">${ICON_SEND}</button>${mine?`<button class="x" data-delpost="${esc(p.id)}">Удалить</button>`:''}</div></article>`}
+const ICON_TXT='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>';
+function tilesHtml(list){return list.length?`<div class="tiles">${list.map(p=>{const n=Array.isArray(p.likes)?p.likes.length:0,vok=p.vid&&VID.test(String(p.vid))&&okImg(p.poster),im=okImg(p.img)?p.img:vok?p.poster:'';
+  return `<button class="tile" data-open="${esc(p.id)}" aria-label="Открыть публикацию">${im?`<img alt="" loading="lazy" src="${esc(im)}">${vok?ICON_PLAY:p.text?ICON_TXT:''}`:`<span class="tx"><span>${esc(p.text)}</span></span>`}${p._rep?`<span class="rpb">${ICON_REP}</span>`:''}<span class="hv">${seeLikes(p.author)?ICON_HEART+n:''}</span></button>`}).join('')}</div>`:''}
+function openPost(id){const p=S.posts.find(x=>x.id===id);if(!p){closePost();return}S.pv=id;
+  $('pvBox').innerHTML='<button class="cls" data-act="closepost" aria-label="Закрыть">×</button>'+postHtml(p);$('pv').hidden=false}
+function closePost(){$('pv').hidden=true;S.pv=null}
+$('pv').addEventListener('click',e=>{if(e.target===$('pv'))closePost()});
+function renderFeed(){if(!S.me)return;const fr=new Set(friends().concat(followingOf(S.me)));fr.add(S.me);
+  const list=S.feed==='fr'?S.posts.filter(p=>fr.has(p.author)):S.posts;
+  $('posts').innerHTML=list.length?list.map(postHtml).join(''):`<div class="empty">${S.feed==='fr'?'У друзей пока нет постов.':'Постов пока нет — опубликуйте первый!'}</div>`}
+document.querySelectorAll('[data-feed]').forEach(b=>b.addEventListener('click',()=>{S.feed=b.dataset.feed;document.querySelectorAll('[data-feed]').forEach(x=>x.classList.toggle('on',x===b));renderFeed()}));
+$('postImg').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{S.img=await shrink(f,1100,.78);S.vdraft=null;$('postPrev').innerHTML=`<span class="prev"><img alt="" src="${esc(S.img)}"><button type="button" data-act="noimg" aria-label="Убрать фото">✕</button></span>`}catch(err){toast('Не удалось открыть фото')}});
+$('postVid').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  toast(L('Обрабатываю видео…','Processing video…'));
+  try{const r=await clipFrames(f);S.vdraft=r;S.img=null;
+    $('postPrev').innerHTML=`<span class="prev"><img alt="" src="${esc(r.frames[0])}"><span class="pvb">▶ ${Math.round(r.frames.length/r.fps)} c</span><button type="button" data-act="novid" aria-label="Убрать видео">✕</button></span>`;
+    if(r.trimmed)toast(L('Видео длиннее 6 секунд: взяты первые 6.','Video is longer than 6 s: the first 6 s were used.'))}
+  catch(err){toast(L('Не удалось обработать видео','Could not process the video'))}});
+$('postF').addEventListener('submit',async e=>{e.preventDefault();const text=$('postT').value.trim();if(!text&&!S.img&&!S.vdraft)return;
+  const b=$('postBtn');b.disabled=true;
+  try{const doc={author:S.me,text,img:S.img||'',ts:Date.now(),likes:[]};
+    if(S.vdraft){toast(L('Загружаю видео…','Uploading video…'));const v=await saveVid(S.vdraft);doc.vid=v.id;doc.poster=v.poster}
+    await S.db.collection('posts').add(doc);$('postT').value='';S.img=null;S.vdraft=null;$('postPrev').innerHTML='';toast('Опубликовано')}
+  catch(err){toast(err&&err.code?errText(err):L('Не удалось загрузить видео','Could not upload the video'))}b.disabled=false});
+const liking=new Set();
+async function like(id){if(liking.has(id))return;const p=S.posts.find(x=>x.id===id);if(!p)return;let l=Array.isArray(p.likes)?[...p.likes]:[];
+  l=l.includes(S.me)?l.filter(x=>x!==S.me):[...l,S.me];liking.add(id);try{await S.db.doc('posts/'+id).update({likes:l})}catch(e){toast(errText(e))}liking.delete(id)}
+
+/* videos: JPEG frames kept in the db, played back by a ticker (no sound) */
+async function clipFrames(file){const url=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+  try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('video'));setTimeout(()=>no(new Error('timeout')),15000)});
+    const real=isFinite(v.duration)&&v.duration>0?v.duration:6,fps=8,dur=Math.min(real,6),n=Math.max(1,Math.floor(dur*fps)),LIM=1500000;
+    const vw=v.videoWidth||320,vh=v.videoHeight||180;
+    const grab=async(q,sc)=>{const m=Math.round(320*sc),W=Math.max(16,vw>=vh?m:Math.round(m*vw/vh)),H=Math.max(16,vw>=vh?Math.round(m*vh/vw):m);
+      const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),f=[];let sum=0;
+      for(let i=0;i<n;i++){if(i>0){v.currentTime=Math.min(i/fps,Math.max(0,real-.05));await new Promise(ok=>{const h=()=>{v.removeEventListener('seeked',h);ok()};v.addEventListener('seeked',h);setTimeout(ok,1200)})}
+        g.drawImage(v,0,0,W,H);const d=c.toDataURL('image/jpeg',q);f.push(d);sum+=d.length;if(i===3&&sum/4*n>LIM*1.2)return null}
+      return{frames:f,w:W,h:H,len:sum}};
+    let q=.6,sc=1,r=null;for(let k=0;k<5&&!r;k++){r=await grab(q,sc);if(r&&r.len>LIM)r=null;if(!r){q=Math.max(.35,q-.1);sc*=.85}}
+    if(!r)throw new Error('big');
+    return{frames:r.frames,fps,w:r.w,h:r.h,trimmed:real>6.3}}finally{URL.revokeObjectURL(url)}}
+async function saveVid(d){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8),g=packFrames(d.frames);if(g.length>10)throw new Error('big');
+  for(let i=0;i<g.length;i++)await S.db.doc('vids/'+id+'/f/c'+i).set({frames:g[i]});
+  await S.db.doc('vids/'+id).set({owner:S.me,fps:d.fps,n:d.frames.length,chunks:g.length,w:d.w,h:d.h,ts:Date.now()});
+  return{id,poster:d.frames[0]}}
+async function loadVid(id){const sn=await S.db.doc('vids/'+id).get();if(!sn.exists)throw new Error('gone');const m=sn.data()||{},chunks=Math.min(Number(m.chunks)||0,10);
+  const parts=await Promise.all(Array.from({length:chunks},(_,i)=>S.db.doc('vids/'+id+'/f/c'+i).get()));const frames=[];
+  parts.forEach(q=>{if(q.exists)(q.data().frames||[]).forEach(f=>okImg(f)&&frames.push(f))});if(!frames.length)throw new Error('gone');
+  return{frames,fps:Math.min(Math.max(Number(m.fps)||8,1),15)}}
+async function deleteVid(id){if(!id||!VID.test(String(id)))return;try{const sn=await S.db.doc('vids/'+id).get();const n=sn.exists?Math.min(Number((sn.data()||{}).chunks)||0,10):0;
+  for(let i=0;i<n;i++)await S.db.doc('vids/'+id+'/f/c'+i).delete().catch(()=>{});await S.db.doc('vids/'+id).delete().catch(()=>{})}catch(e){}}
+const VP={};
+function vpHtml(id,poster){const p=VP[id];return `<button type="button" class="vp${p&&p.playing?' on':''}${p&&p.loading?' ld':''}" data-vp="${esc(id)}" aria-label="Видео"><img alt="" data-vpimg="${esc(id)}" src="${esc(poster)}"><span class="pl"></span></button>`}
+function vpMark(id){const p=VP[id]||{};document.querySelectorAll('button[data-vp]').forEach(b=>{if(b.dataset.vp===id){b.classList.toggle('on',!!p.playing);b.classList.toggle('ld',!!p.loading)}})}
+async function toggleVid(id){if(!VID.test(String(id)))return;let p=VP[id];if(p&&p.playing){p.playing=false;vpMark(id);return}
+  if(!p)p=VP[id]={};
+  if(!p.frames){if(p.loading)return;p.loading=true;vpMark(id);try{const f=await loadVid(id);p.frames=f.frames;p.fps=f.fps}catch(e){toast(L('Видео недоступно','Video unavailable'));p.loading=false;vpMark(id);return}p.loading=false}
+  p.playing=true;p.start=Date.now();vpMark(id)}
+setInterval(()=>{if(document.hidden)return;Object.keys(VP).forEach(id=>{const p=VP[id];if(!p.playing||!p.frames)return;
+  let i=Math.floor((Date.now()-p.start)/(1000/p.fps));const end=i>=p.frames.length;if(end){p.playing=false;i=0;vpMark(id)}
+  document.querySelectorAll('img[data-vpimg]').forEach(el=>{if(el.dataset.vpimg!==id)return;if(el.dataset.i!==String(i)){el.dataset.i=i;el.src=p.frames[i]}})})},70);
+$('sendVid').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!S.cur||sending)return;const o=S.cur;
+  if(rel(o)!=='friends'){toast(L('Сначала добавьте в друзья','Add this person as a friend first'));return}
+  sending=true;toast(L('Обрабатываю видео…','Processing video…'));
+  try{const r=await clipFrames(f);toast(L('Отправляю видео…','Sending video…'));const v=await saveVid(r);await postMsg(o,'🎞 Видео',{vid:v.id,poster:v.poster});toast(L('Видео отправлено','Video sent'))}
+  catch(err){toast(err&&err.code?errText(err):L('Не удалось отправить видео','Could not send the video'))}sending=false});
+
+/* share a post with a friend */
+function openShare(id){S.shareId=id;S.ovUser=null;const fr=friends();
+  $('ovBox').innerHTML=`<button class="cls" data-act="close" aria-label="Закрыть">×</button><div class="pb"><h4>Отправить другу</h4>${fr.length?`<div class="lst">${fr.map(o=>`<div class="glass pc"><span class="who">${av(o,40)}<span class="t"><b>${esc(A(o).name)}</b><small>@${esc(o)}</small></span></span><button class="btn s" data-sendto="${esc(o)}">Отправить</button></div>`).join('')}</div>`:'<div class="empty">Пока нет друзей, которым можно отправить.</div>'}</div>`;
+  $('ov').classList.add('top');$('ov').hidden=false}
+async function sendPost(o,btn){const p=S.posts.find(x=>x.id===S.shareId);if(!p||rel(o)!=='friends')return;
+  const sn=(p.text||'').slice(0,120),cap=L('Пост','Post')+' @'+p.author+(sn?': '+sn:''),extra={post:p.id};
+  if(p.vid&&VID.test(String(p.vid))&&okImg(p.poster)){extra.vid=p.vid;extra.poster=p.poster}
+  try{await postMsg(o,cap,extra);if(btn){btn.textContent=L('Отправлено ✓','Sent ✓');btn.disabled=true}}catch(e){toast(errText(e))}}
+
+/* people */
+function personCard(o){const r=rel(o);let act='';
+  if(r==='friends')act=`<button class="btn g s" data-chat="${esc(o)}">Написать</button>`;
+  else if(r==='in')act=`<button class="btn s" data-accept="${esc(o)}">Принять</button><button class="btn g s" data-unfr="${esc(o)}" aria-label="Отклонить">✕</button>`;
+  else if(r==='out')act=`<button class="btn g s" data-unfr="${esc(o)}" title="Нажмите, чтобы отменить заявку">Заявка отправлена</button>`;
+  else act=`<button class="btn s" data-add="${esc(o)}">Добавить</button>`;
+  if(o===S.me)act='';
+  return `<div class="glass pc"><button class="who" data-user="${esc(o)}">${av(o,46)}<span class="t"><b>${esc(A(o).name)}</b><small>@${esc(o)}</small></span></button>${act}</div>`}
+function renderPeople(){if(!S.me)return;const q=S.q.toLowerCase();const match=o=>!q||o.includes(q)||String(A(o).name).toLowerCase().includes(q);
+  const inc=Object.values(S.fr).filter(d=>d.status==='pending'&&d.from!==S.me).sort((x,y)=>(y.ts||0)-(x.ts||0)).map(other);
+  const out=Object.values(S.fr).filter(d=>d.status==='pending'&&d.from===S.me).map(other).filter(match);
+  const rc=o=>`<div class="glass pc rq"><button class="who" data-user="${esc(o)}">${av(o,46)}<span class="t"><b>${esc(A(o).name)}</b><small>@${esc(o)} · хочет добавить вас в друзья</small></span></button><div class="rqa"><button class="btn s" data-accept="${esc(o)}">Принять</button><button class="btn g s" data-unfr="${esc(o)}">Отклонить</button></div></div>`;
+  $('reqW').innerHTML=`<h3>Запросы в друзья${inc.length?` <span>${inc.length}</span>`:''}</h3>`+(inc.length?`<div class="grid">${inc.map(rc).join('')}</div>`:'<div class="muted">Новых запросов нет.</div>')+(out.length?`<h3>Отправленные заявки</h3><div class="grid">${out.map(personCard).join('')}</div>`:'');
+  const fr=friends().filter(match);$('frN').textContent=fr.length||'';
+  $('frList').innerHTML=fr.length?fr.map(personCard).join(''):`<div class="muted">${S.q?'Никого не найдено.':'Пока никого.'}</div><div style="margin-top:12px"><button class="btn s" data-act="search">Найти людей</button></div>`;}
+$('pSearch').addEventListener('input',e=>{S.q=e.target.value.trim();renderPeople()});
+function frSet(id,v){if(v===null){delete S.fr[id];delete S.frAll[id]}else{S.fr[id]=v;S.frAll[id]=v}optSet('fr',id,v);renderAll()}
+function frUndo(id,old){delete OPT['fr'+id];if(old){S.fr[id]=old;S.frAll[id]=old}else{delete S.fr[id];delete S.frAll[id]}renderAll()}
+async function addFriend(o){const r=rel(o);if(r==='in')return accept(o);if(r!=='none')return;const [a,b]=[S.me,o].sort(),id=pid(S.me,o),v={a,b,from:S.me,status:'pending',ts:Date.now()};
+  frSet(id,v);toast('Заявка отправлена');
+  try{await S.db.doc('friends/'+id).set(v)}catch(e){frUndo(id,null);toast(errText(e))}}
+async function accept(o){const id=pid(S.me,o),old=S.fr[id];if(!old)return;frSet(id,{...old,status:'friends',ts:Date.now()});
+  try{await S.db.doc('friends/'+id).update({status:'friends',ts:Date.now()});toast(A(o).name+' теперь в друзьях')}catch(e){frUndo(id,old);toast(errText(e))}}
+async function unfriend(o){const id=pid(S.me,o),old=S.fr[id];frSet(id,null);
+  try{await S.db.doc('friends/'+id).delete()}catch(e){frUndo(id,old);toast(errText(e))}}
+
+/* profile */
+function bnHtml(l){const b=S.ban[l];loadBanner(l);
+  if(b&&b.kind==='img'&&okImg(b.img))return `<div class="bn"><img alt="" src="${esc(b.img)}"></div>`;
+  if(b&&b.kind==='vid'&&b.frames&&b.frames.length)return `<div class="bn"><img alt="" data-bn="${esc(l)}" src="${esc(b.frames[0])}"></div>`;
+  return '<div class="bn"></div>'}
+function proHtml(l,mine){const a=A(l),n=S.posts.filter(p=>p.author===l).length;const r=mine?'':rel(l);
+  let act='';if(!mine){if(r==='friends')act=`<button class="btn" data-chat="${esc(l)}">Написать</button><button class="btn g" data-call="${esc(l)}">Позвонить</button><button class="btn g" data-unfr="${esc(l)}" data-confirm="1">Удалить из друзей</button>`;
+    else if(r==='in')act=`<button class="btn" data-accept="${esc(l)}">Принять заявку</button><button class="btn g" data-unfr="${esc(l)}">Отклонить</button>`;
+    else if(r==='out')act=`<button class="btn g" data-unfr="${esc(l)}" title="Нажмите, чтобы отменить заявку">Заявка отправлена</button>`;else act=`<button class="btn" data-add="${esc(l)}">Добавить в друзья</button>`;
+    act+=isFollowing(l)?`<button class="btn g" data-unfollow="${esc(l)}">Вы подписаны</button>`:`<button class="btn g" data-follow="${esc(l)}">Подписаться</button>`}
+  if(mine)act=`<button class="btn g s" data-act="${S.editing?'editclose':'editopen'}">${S.editing?'Закрыть редактирование':'Редактировать профиль'}</button>`;
+  const c=(k,v,t)=>`<button data-list="${k}" data-of="${esc(l)}"><b>${v}</b><small>${t}</small></button>`,hid='<b>—</b>';
+  return `${bnHtml(l)}<div class="phd">${av(l,112)}<div class="cnt">${c('followers',followersOf(l).length,'подписчики')}${c('following',followingOf(l).length,'подписки')}${c('friends',friendsOf(l).length,'друзья')}<div>${seeLikes(l)?`<b>${likesOf(l)}</b>`:hid}<small>лайки</small></div><div>${seeReps(l)?`<b>${repostsOf(l)}</b>`:hid}<small>репосты</small></div></div></div>
+  <div class="pb"><h4>${esc(a.name)}</h4><div class="muted">@${esc(l)} · ${n} публ.</div>${a.bio?`<div class="bio">${esc(a.bio)}</div>`:''}
+  ${act?`<div class="row">${act}</div>`:''}${mine?'':(profItems(l).length?tilesHtml(profItems(l)):'<div class="muted" style="margin-top:18px">Публикаций пока нет</div>')}</div>`}
+function profItems(l){const own=S.posts.filter(p=>p.author===l).map(p=>({...p,_ts:p.ts}));let rp=[];
+  if(seeReps(l))rp=Object.values(S.reps).filter(r=>r.by===l).map(r=>{const p=S.posts.find(x=>x.id===r.post);return p?{...p,_rep:1,_ts:r.ts}:null}).filter(Boolean);
+  return own.concat(rp).sort((a,b)=>b._ts-a._ts)}
+const banLoading=new Set();
+async function loadBanner(l,force){if(!S.db||banLoading.has(l)||(!force&&S.ban[l]!==undefined))return;banLoading.add(l);
+  try{const sn=await S.db.doc('banners/'+l).get();let r={kind:'none',chunks:0};
+    if(sn.exists){const d=sn.data()||{},chunks=Math.min(Number(d.chunks)||0,8);
+      if(d.kind==='img')r={kind:'img',img:String(d.img||''),chunks};
+      else if(d.kind==='vid'){const parts=await Promise.all(Array.from({length:chunks},(_,i)=>S.db.doc('banners/'+l+'/f/c'+i).get()));const frames=[];
+        parts.forEach(q=>{if(q.exists)(q.data().frames||[]).forEach(f=>okImg(f)&&frames.push(f))});
+        r={kind:'vid',frames,fps:Math.min(Math.max(Number(d.fps)||8,1),15),chunks}}}
+    S.ban[l]=r}catch(e){S.ban[l]=S.ban[l]||{kind:'none',chunks:0}}
+  banLoading.delete(l);if(S.me){renderProfile();if(S.ovUser===l&&!$('ov').hidden)openUser(l)}}
+setInterval(()=>{if(document.hidden)return;document.querySelectorAll('img[data-bn]').forEach(el=>{const b=S.ban[el.dataset.bn];if(!b||!b.frames||b.frames.length<2||!el.offsetParent)return;
+  const i=Math.floor(Date.now()/(1000/b.fps))%b.frames.length;if(el.dataset.i!==String(i)){el.dataset.i=i;el.src=b.frames[i]}})},60);
+function bannerImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const W=900,H=300,c=document.createElement('canvas');c.width=W;c.height=H;const sc=Math.max(W/im.width,H/im.height),sw=W/sc,sh=H/sc;
+    c.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,W,H);URL.revokeObjectURL(u);let o=c.toDataURL('image/jpeg',.75);if(o.length>180000)o=c.toDataURL('image/jpeg',.5);res(o)};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+async function videoFrames(file){const url=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+  try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('video'));setTimeout(()=>no(new Error('timeout')),15000)});
+    const real=isFinite(v.duration)&&v.duration>0?v.duration:5,dur=Math.min(real,5),fps=8,n=Math.max(1,Math.floor(dur*fps));
+    const W=540,H=180,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    const vw=v.videoWidth||W,vh=v.videoHeight||H,sc=Math.max(W/vw,H/vh),sw=W/sc,sh=H/sc,sx=(vw-sw)/2,sy=(vh-sh)/2;
+    const grab=async q=>{const f=[];for(let i=0;i<n;i++){if(i>0){v.currentTime=Math.min(i/fps,Math.max(0,real-.05));await new Promise(ok=>{const h=()=>{v.removeEventListener('seeked',h);ok()};v.addEventListener('seeked',h);setTimeout(ok,1200)})}
+      g.drawImage(v,sx,sy,sw,sh,0,0,W,H);f.push(c.toDataURL('image/jpeg',q))}return f};
+    let frames=await grab(.55);if(frames.join('').length>900000)frames=await grab(.4);
+    return{frames,fps,trimmed:real>5.3}}finally{URL.revokeObjectURL(url)}}
+function packFrames(frames){const out=[];let cur=[],len=0;frames.forEach(f=>{if(len+f.length>200000&&cur.length){out.push(cur);cur=[];len=0}cur.push(f);len+=f.length});if(cur.length)out.push(cur);return out}
+async function saveBanner(d){await loadBanner(S.me);const prev=(S.ban[S.me]&&S.ban[S.me].chunks)||0;let chunks=0;
+  if(d.kind==='vid'){const g=packFrames(d.frames);if(g.length>8)throw new Error('big');chunks=g.length;for(let i=0;i<g.length;i++)await S.db.doc('banners/'+S.me+'/f/c'+i).set({frames:g[i]})}
+  if(d.kind==='none'){await S.db.doc('banners/'+S.me).delete()}else await S.db.doc('banners/'+S.me).set({kind:d.kind,img:d.img||'',fps:d.fps||0,chunks,ts:Date.now()});
+  for(let i=chunks;i<prev;i++)S.db.doc('banners/'+S.me+'/f/c'+i).delete().catch(()=>{});
+  S.ban[S.me]=d.kind==='none'?{kind:'none',chunks:0}:{kind:d.kind,img:d.img||'',frames:d.frames||[],fps:d.fps||8,chunks}}
+$('eBan').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('banMsg');m.textContent='Обработка…';
+  try{if(/^video\//.test(f.type)){const r=await videoFrames(f);await saveBanner({kind:'vid',frames:r.frames,fps:r.fps});m.textContent=r.trimmed?'Видео длиннее 5 секунд: взяты первые 5.':'Готово'}
+    else{await saveBanner({kind:'img',img:await bannerImg(f)});m.textContent='Готово'}
+    renderProfile();toast('Баннер обновлён')}
+  catch(err){m.textContent='';toast(err&&err.code?errText(err):'Не удалось обработать файл')}});
+$('eBanDel').addEventListener('click',async()=>{try{await saveBanner({kind:'none'});renderProfile();$('banMsg').textContent=''}catch(e){toast(errText(e))}});
+function openList(kind,l){$('ov').classList.remove('top');const ls=kind==='followers'?followersOf(l):kind==='following'?followingOf(l):friendsOf(l);
+  const t={followers:'Подписчики',following:'Подписки',friends:'Друзья'}[kind];S.ovUser=null;
+  $('ovBox').innerHTML=`<button class="cls" data-act="close" aria-label="Закрыть">×</button><div class="pb"><h4>${t}</h4>${ls.length?`<div class="lst">${ls.map(personCard).join('')}</div>`:'<div class="empty">Пока пусто</div>'}</div>`;$('ov').hidden=false}
+function renderProfile(){if(!S.me)return;$('myPro').innerHTML=proHtml(S.me,true);const mp=profItems(S.me);$('myPosts').innerHTML=mp.length?tilesHtml(mp):'<div class="empty">Вы ещё ничего не публиковали.</div>'}
+function renderAct(){if(!S.me)return;const el=$('myAct');if(!el)return;
+  const mine=S.posts.filter(p=>p.author===S.me),mid=new Set(mine.map(p=>p.id));
+  const reps=Object.values(S.reps).filter(r=>mid.has(r.post)).sort((a,b)=>b.ts-a.ts);
+  const likes=mine.filter(p=>Array.isArray(p.likes)&&p.likes.length);
+  const tl=likes.reduce((n,p)=>n+p.likes.length,0);
+  const snip=p=>'«'+esc((p.text||(p.vid?L('Видео','Video'):L('Фото','Photo'))).slice(0,40))+'»';
+  const nm=u=>esc(A(u).name);
+  const rr=reps.slice(0,15).map(r=>{const p=S.posts.find(x=>x.id===r.post);return p?`<button class="ar" data-open="${esc(p.id)}">${av(r.by,32)}<span class="t"><b>${nm(r.by)}</b> — ${L('репост','repost')} ${snip(p)}<small>${tm(r.ts)}</small></span></button>`:''}).join('');
+  const lr=likes.slice(0,15).map(p=>{const w=p.likes,names=w.slice(0,3).map(nm).join(', ')+(w.length>3?' +'+(w.length-3):'');return `<button class="ar" data-open="${esc(p.id)}"><span class="ai">${ICON_HEART}</span><span class="t"><b>${names}</b> — ${L('лайк','like')} ${snip(p)}<small>${tm(p.ts)}</small></span></button>`}).join('');
+  el.innerHTML=`<div class="glass" style="padding:14px 16px"><div class="sumr"><span>${ICON_HEART}${tl}</span><span>${ICON_REP}${reps.length}</span></div>${rr||lr?rr+lr:`<div class="muted">${L('Пока нет лайков и репостов.','No likes or reposts yet.')}</div>`}</div>`}
+function setEdit(on){S.editing=!!on;$('editF').hidden=!on;if(on){fillEdit();setTimeout(()=>$('editF').scrollIntoView({behavior:'smooth',block:'center'}),30)}renderProfile()}
+function fillEdit(){const a=A(S.me);if(document.activeElement!==$('eName'))$('eName').value=a.name||'';if(document.activeElement!==$('eBio'))$('eBio').value=a.bio||''}
+$('editF').addEventListener('submit',async e=>{e.preventDefault();const name=$('eName').value.trim();if(!name){toast('Имя не может быть пустым');return}
+  try{await S.db.doc('accounts/'+S.me).update({name,bio:$('eBio').value.trim()});toast('Профиль сохранён');setEdit(false)}catch(err){toast(errText(err))}});
+$('eAva').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const ava=await shrink(f,220,.85);await S.db.doc('accounts/'+S.me).update({ava});toast('Аватар обновлён')}catch(err){toast(err&&err.code?errText(err):'Не удалось открыть фото')}});
+$('eAvaDel').addEventListener('click',async()=>{try{await S.db.doc('accounts/'+S.me).update({ava:''})}catch(e){toast(errText(e))}});
+
+function openUser(l){if(l===S.me){closeOv();go('profile');return}S.ovUser=l;$('ov').classList.remove('top');$('ovBox').innerHTML='<button class="cls" data-act="close" aria-label="Закрыть">×</button>'+proHtml(l,false);$('ov').hidden=false}
+function closeOv(){$('ov').hidden=true;$('ov').classList.remove('top');S.ovUser=null}
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeOv()});
+document.addEventListener('keydown',e=>{if(!$('sv').hidden){if(e.key==='Escape')closeStory();else if(e.key==='ArrowRight')svNext();else if(e.key==='ArrowLeft')svPrev();return}
+  if(e.key!=='Escape')return;if(!$('st').hidden)closeSt();else if(!$('sr').hidden)closeSr();else if(!$('oc').hidden)endCall();else if(!$('sc').hidden)closeSc();else if(!$('pv').hidden)closePost();else if(!$('ov').hidden)closeOv()});
+
+/* stories */
+const DAY=864e5;
+const seenKey=()=>'lumo_seen_'+S.me;
+function loadSeen(){let a={};try{a=JSON.parse(LS.get(seenKey())||'{}')||{}}catch(e){}const b=(S.appSeenBy&&S.appSeenBy[S.me])||{};S.seen={...a};Object.keys(b).forEach(k=>{S.seen[k]=Math.max(S.seen[k]||0,Number(b[k])||0)})}
+const saveSeen=()=>{LS.set(seenKey(),JSON.stringify(S.seen));if(S.me){S.appSeenBy[S.me]=S.seen;saveApp()}};
+function storyMap(){const now=Date.now(),vis=new Set(friends().concat(followingOf(S.me)));vis.add(S.me);const m={};
+  S.stories.forEach(x=>{if(x&&now-x.ts<DAY&&vis.has(x.author))(m[x.author]=m[x.author]||[]).push(x)});
+  Object.values(m).forEach(l=>l.sort((a,b)=>a.ts-b.ts));return m}
+const lastTs=l=>l[l.length-1].ts;
+const isSeen=(a,l)=>(S.seen[a]||0)>=lastTs(l);
+function storyOrder(m){const rest=Object.keys(m).filter(a=>a!==S.me).sort((x,y)=>(isSeen(x,m[x])-isSeen(y,m[y]))||lastTs(m[y])-lastTs(m[x]));return(m[S.me]?[S.me]:[]).concat(rest)}
+function startIdx(l,a){const t=S.seen[a]||0,i=l.findIndex(x=>x.ts>t);return i<0?0:i}
+function renderStories(){if(!S.me)return;const m=storyMap(),mine=m[S.me];
+  let h=`<div class="stw"><button class="stb" ${mine?`data-story="${esc(S.me)}"`:'data-act="addstory"'}><span class="ring ${mine?(isSeen(S.me,mine)?'seen':''):'none'}">${av(S.me,56)}</span><span class="nm">Моя</span></button><button class="plus" data-act="addstory" aria-label="Добавить историю">+</button></div>`;
+  storyOrder(m).filter(a=>a!==S.me).forEach(a=>{h+=`<div class="stw"><button class="stb" data-story="${esc(a)}"><span class="ring ${isSeen(a,m[a])?'seen':''}">${av(a,56)}</span><span class="nm">${esc(A(a).name)}</span></button></div>`});
+  const first=String(A(S.me).name||S.me).trim().split(/\s+/)[0];
+  $('stories').innerHTML=`<div class="hello"><small>Привет,</small><b>${esc(first)}</b></div><div class="sw">${h}</div>`}
+setInterval(()=>{if(S.me&&!S.sv)renderStories()},60000);
+let svT;
+function openStory(a){const m=storyMap();if(!m[a])return;S.svM=m;S.svOrder=storyOrder(m);S.sv={a,i:startIdx(m[a],a)};showStory()}
+function showStory(){const v=S.sv,l=S.svM[v.a],x=l&&l[v.i];if(!x){closeStory();return}
+  S.seen[v.a]=Math.max(S.seen[v.a]||0,x.ts);saveSeen();
+  const bars=l.map((_,j)=>`<i class="${j<v.i?'d':j===v.i?'c':''}"><b></b></i>`).join('');
+  const body=okImg(x.img)?`<div class="smed"><img alt="" src="${esc(x.img)}"></div>`:`<div class="stx" style="${['background:#fff;color:#000','background:#111;color:#fff','background:#2b2b2b;color:#fff'][hue(x.author+x.ts)%3]}">${esc(x.text)}</div>`;
+  $('svBox').innerHTML=`${body}${okImg(x.img)&&x.text?`<div class="scap">${esc(x.text)}</div>`:''}<button class="sz l" data-act="svprev" aria-label="Назад"></button><button class="sz r" data-act="svnext" aria-label="Дальше"></button><div class="sbars">${bars}</div><div class="shd">${av(v.a,38)}<span class="t"><b>${esc(A(v.a).name)}</b><br><small>${tm(x.ts)}</small></span>${v.a===S.me?`<button data-delstory="${esc(x.id)}">Удалить</button>`:''}<button data-act="closesv" aria-label="Закрыть">✕</button></div>`;
+  $('sv').hidden=false;clearTimeout(svT);svT=setTimeout(svNext,5000)}
+function svNext(){const v=S.sv;if(!v)return;const l=S.svM[v.a];if(l&&v.i+1<l.length){v.i++;showStory();return}
+  const nx=S.svOrder[S.svOrder.indexOf(v.a)+1];if(nx&&S.svM[nx]){S.sv={a:nx,i:startIdx(S.svM[nx],nx)};showStory()}else closeStory()}
+function svPrev(){const v=S.sv;if(!v)return;if(v.i>0){v.i--;showStory();return}
+  const pv=S.svOrder[S.svOrder.indexOf(v.a)-1];if(pv&&S.svM[pv]){S.sv={a:pv,i:S.svM[pv].length-1};showStory()}else showStory()}
+function closeStory(){clearTimeout(svT);S.sv=null;$('sv').hidden=true;$('svBox').innerHTML='';renderStories()}
+function openSc(){S.simg=null;$('scPrev').innerHTML='';$('scT').value='';$('sc').hidden=false}
+function closeSc(){$('sc').hidden=true;S.simg=null}
+$('scImg').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{S.simg=await shrink(f,1000,.78);$('scPrev').innerHTML=`<span class="prev"><img alt="" src="${esc(S.simg)}"><button type="button" data-act="noscimg" aria-label="Убрать фото">✕</button></span>`}catch(err){toast('Не удалось открыть фото')}});
+$('scF').addEventListener('submit',async e=>{e.preventDefault();const text=$('scT').value.trim();if(!text&&!S.simg){toast('Добавьте фото или текст');return}
+  const b=$('scBtn');b.disabled=true;
+  try{await S.db.collection('stories').add({author:S.me,text,img:S.simg||'',ts:Date.now()});closeSc();toast('История опубликована');
+    S.stories.filter(x=>x.author===S.me&&Date.now()-x.ts>=DAY).forEach(x=>S.db.doc('stories/'+x.id).delete().catch(()=>{}))}
+  catch(err){toast(errText(err))}b.disabled=false});
+$('sc').addEventListener('click',e=>{if(e.target===$('sc'))closeSc()});
+
+/* search */
+function openSearch(){$('sr').hidden=false;$('srQ').value='';renderSearch();setTimeout(()=>$('srQ').focus(),40)}
+function closeSr(){$('sr').hidden=true}
+function searchCard(o){const h=personCard(o);if(o===S.me)return h;
+  const f=isFollowing(o)?`<button class="btn g s" data-unfollow="${esc(o)}">Вы подписаны</button>`:`<button class="btn g s" data-follow="${esc(o)}">Подписаться</button>`;
+  return h.replace(/(<\/button>)(<button class="btn[^>]*data-(?:chat|accept|unfr|add)=)/,'$1<span class="pca">'+f+'</span>$2')}
+function renderSearch(){const q=$('srQ').value.trim().replace(/^@/,'').toLowerCase();
+  const list=Object.keys(S.acc).filter(o=>o!==S.me&&(!q||o.includes(q)||String(A(o).name).toLowerCase().includes(q))).sort((x,y)=>(S.acc[y].ts||0)-(S.acc[x].ts||0)).slice(0,30);
+  $('srList').innerHTML=list.length?`<div class="lst">${list.map(searchCard).join('')}</div>`:`<div class="empty">${q?'Никого не найдено':'Других пользователей пока нет'}</div>`}
+$('srQ').addEventListener('input',renderSearch);
+$('sr').addEventListener('click',e=>{if(e.target===$('sr'))closeSr()});
+
+/* calls: signalling here, the voice itself goes through a Jitsi Meet room opened in a new tab */
+const ROOM=/^soullink-[a-f0-9]{16}$/;
+const roomUrl=r=>'https://meet.jit.si/'+r;
+function msgBody(m){if(m.call&&ROOM.test(String(m.call)))return `<span class="callc"><b>Звонок</b><a class="btn g s" href="${roomUrl(m.call)}" target="_blank" rel="noopener noreferrer">Присоединиться</a></span>`;
+  const vid=m.vid&&VID.test(String(m.vid))&&okImg(m.poster),pst=m.post&&PID.test(String(m.post));
+  if(vid||pst)return `<span class="vmsg">${vid?vpHtml(m.vid,m.poster):''}${m.text&&m.text!=='🎞 Видео'?`<span>${esc(m.text)}</span>`:''}${pst?`<button class="lk" data-open="${esc(m.post)}">Открыть пост</button>`:''}</span>`;
+  return esc(m.text)}
+async function postMsg(o,text,extra){const id=pid(S.me,o),ts=Date.now();
+  await S.db.doc('chats/'+id+'/m/'+ts.toString(36)+Math.random().toString(36).slice(2,6)).set({from:S.me,text,ts,...extra});
+  const last=text.slice(0,140);
+  if(S.chats[id])await S.db.doc('chats/'+id).update({last,lastTs:ts,lastFrom:S.me,read:{[S.me]:ts}});
+  else await S.db.doc('chats/'+id).set({users:[S.me,o].sort(),last,lastTs:ts,lastFrom:S.me,read:{[S.me]:ts}})}
+async function startCall(o){if(rel(o)!=='friends'){toast('Звонить можно только друзьям');return}
+  if(S.call)endCall();
+  const room='soullink-'+hex(crypto.getRandomValues(new Uint8Array(8))),ts=Date.now();
+  try{await S.db.doc('calls/'+S.me+'~'+o).set({from:S.me,to:o,room,ts,status:'ringing'});await postMsg(o,'Звонок',{call:room})}
+  catch(e){toast(errText(e));return}
+  openOutgoing(o,room)}
+function openOutgoing(o,room){S.call={to:o,room};
+  $('ocBox').innerHTML=`<div style="text-align:center"><div style="display:flex;justify-content:center;margin-bottom:12px">${av(o,92)}</div><h4 style="margin:0;font:800 calc(26px*var(--fs))/1 var(--hd);text-transform:uppercase;letter-spacing:-.03em">${esc(A(o).name)}</h4><div class="muted" id="ocSt" style="margin-top:6px">Звоним…</div>
+  <div class="row" style="justify-content:center;margin-top:20px"><a class="btn" href="${roomUrl(room)}" target="_blank" rel="noopener noreferrer" data-act="callopen">Открыть звонок</a><button class="btn g" data-act="callend">Завершить</button></div>
+  <p class="muted" style="font-size:calc(12px*var(--fs));margin:16px 0 0">Голос идёт через Jitsi Meet: комната откроется в новой вкладке. Друг увидит звонок здесь и в чате.</p></div>`;
+  $('oc').hidden=false;if(S.unCall)S.unCall();
+  S.unCall=S.db.doc('calls/'+S.me+'~'+o).onSnapshot(sn=>{const d=sn.data(),st=$('ocSt');if(!st||!d||d.room!==room)return;
+    st.textContent=({ringing:'Звоним…',accepted:'Друг ответил — откройте звонок',declined:'Отклонил(а) звонок',ended:'Звонок завершён'})[d.status]||'Звоним…'});
+  clearTimeout(S.ocT);S.ocT=setTimeout(()=>{const st=$('ocSt');if(st&&st.textContent==='Звоним…')st.textContent='Не отвечает. Комната осталась в чате.'},45000)}
+function endCall(){const c=S.call;if(S.unCall){S.unCall();S.unCall=null}clearTimeout(S.ocT);$('oc').hidden=true;S.call=null;
+  if(c&&S.db&&S.me)S.db.doc('calls/'+S.me+'~'+c.to).update({status:'ended'}).catch(()=>{})}
+let icT;
+function renderIncoming(){const el=$('ic');clearTimeout(icT);if(!S.me){el.hidden=true;return}
+  const now=Date.now(),c=S.calls.filter(x=>x.status==='ringing'&&now-x.ts<45000&&ROOM.test(String(x.room))&&rel(x.from)==='friends').sort((a,b)=>b.ts-a.ts)[0];
+  if(!c){el.hidden=true;return}
+  el.innerHTML=`${av(c.from,56)}<div class="ict"><b>${esc(A(c.from).name)}</b><small>звонит вам</small></div><a class="btn s" href="${roomUrl(c.room)}" target="_blank" rel="noopener noreferrer" data-act="callans" data-from="${esc(c.from)}">Ответить</a><button class="btn g s" data-act="calldec" data-from="${esc(c.from)}">Отклонить</button>`;
+  el.hidden=false;icT=setTimeout(renderIncoming,Math.max(500,45000-(now-c.ts)+100))}
+function answerCall(f){S.db.doc('calls/'+f+'~'+S.me).update({status:'accepted'}).catch(()=>{})}
+function declineCall(f){S.db.doc('calls/'+f+'~'+S.me).update({status:'declined'}).catch(()=>{})}
+
+/* ---------- settings ---------- */
+const BASE='https://claude.ai/artifact/Worfs2VNdoEGR2GzyXKHcz';
+const shareUrl=()=>BASE+'?u='+encodeURIComponent(S.me);
+function applyPrefs(){const r=document.documentElement;r.style.setProperty('--fs',PF.fs);r.classList.toggle('light',PF.theme==='light');r.lang=PF.lang;
+  const f=FONTS[PF.font]||FONTS.mont;r.style.setProperty('--hd',f);r.style.setProperty('--bf',f);if(typeof i18nAll==='function')i18nAll()}
+function setPref(k,v){if(k==='fs'){const i=FS_STEPS.indexOf(PF.fs),j=v==='+'?Math.min(FS_STEPS.length-1,(i<0?2:i)+1):v==='-'?Math.max(0,(i<0?2:i)-1):FS_STEPS.indexOf(Number(v));PF.fs=FS_STEPS[j<0?2:j]}else PF[k]=v;
+  LS.set('soul_prefs',JSON.stringify(PF));applyPrefs();saveApp();renderAll();renderSettings()}
+function openSettings(){S.stTab=null;S.nickEdit=false;S.pwShow=false;$('st').hidden=false;renderSettings()}
+function closeSt(){$('st').hidden=true;S.delArm=false;S.pwShow=false}
+$('st').addEventListener('click',e=>{if(e.target===$('st'))closeSt()});
+const getPw=()=>(S.appPw&&S.appPw[S.me])||LS.get('soul_pw_'+S.me)||'';
+function savePw(login,pw){S.appPw[login]=pw;if(!S.uid)LS.set('soul_pw_'+login,pw);saveApp(true)}
+async function pwVerify(){const v=($('pwIn')||{}).value||'',m=$('pwMsg');if(!v||!m)return;m.textContent=L('Проверяю…','Checking…');
+  try{const sn=await S.db.doc('auth/'+S.me).get();const d=sn.data();if(!sn.exists||await hashPw(v,d.salt)!==d.hash){m.textContent=L('Пароль неверный','Wrong password');return}savePw(S.me,v);renderSettings()}catch(e){m.textContent=errText(e)}}
+function menuTab(){const r=(k,t,d)=>`<button class="stm" data-stt="${k}"><span class="t"><b>${t}</b><small>${d}</small></span></button>`;
+  return r('acc','Аккаунт','Ник, пароль, удаление аккаунта')+r('scr','Экран','Шрифт, тема, язык, стиль текста')+r('act','Центр активности','Ссылка на аккаунт, лайки и репосты')}
+function accTab(){const a=A(S.me),pw=getPw();
+  const pwRow=pw?`<div class="sgr"><span class="pwv">${S.pwShow?esc(pw):'•'.repeat(Math.min(pw.length,16))}</span><button class="btn g s" data-act="pwtoggle">${S.pwShow?'Скрыть':'Показать'}</button></div>`
+    :`<p>Введите пароль один раз, и он сохранится здесь.</p><div class="sgr"><input id="pwIn" class="in" type="password" autocomplete="current-password" style="flex:1;min-height:42px"><button class="btn s" data-act="pwsave">Сохранить</button></div><div class="muted" id="pwMsg" style="font-size:calc(12px*var(--fs));margin-top:6px"></div>`;
+  const nk=S.nickEdit?`<div class="sgr"><input id="nkIn" class="in" value="${esc(S.me)}" maxlength="20" autocapitalize="off" spellcheck="false" style="flex:1;min-height:42px"><button class="btn s" data-act="nkok"${S.nickBusy?' disabled':''}>Сохранить</button><button class="btn g s" data-act="nkno"${S.nickBusy?' disabled':''}>Отмена</button></div><div class="muted" id="nkMsg" style="font-size:12px;margin-top:6px"></div><p>Посты, друзья и переписка перейдут на новый ник. Старая ссылка на аккаунт перестанет работать.</p>`
+    :`<div class="sgr"><span class="pwv" style="font-family:inherit">@${esc(S.me)}</span><button class="btn g s" data-act="nkedit">Изменить</button></div><div class="muted" style="font-size:12px;margin-top:6px">${esc(a.name)}</div>`;
+  return `<div class="sg"><h5>Ник</h5>${nk}</div>
+  <div class="sg"><h5>Пароль</h5>${pwRow}<p>Пароль хранится только в вашем личном хранилище и показывается только вам.</p></div>
+  <div class="sg"><h5>Удаление аккаунта</h5><p>Будут удалены профиль, публикации, истории, переписка и заявки. Это нельзя отменить.</p><button class="btn out wide${S.delArm?' arm':''}" data-act="delacc">${S.delBusy?L('Удаляю…','Deleting…'):S.delArm?'Точно удалить аккаунт?':'Удалить аккаунт'}</button></div>`}
+function scrTab(){const fonts=[['mont','Стандартный'],['serif','С засечками'],['mono','Моноширинный'],['sys','Системный']];
+  return `<div class="sg"><h5>Размер шрифта</h5><div class="sgr"><button class="btn g s" data-pf="fs:-" aria-label="Меньше">A−</button><span class="sgv">${Math.round(PF.fs*100)}%</span><button class="btn g s" data-pf="fs:+" aria-label="Больше">A+</button><button class="chip" data-pf="fs:1">Сбросить</button></div></div>
+  <div class="sg"><h5>Тема</h5><div class="sgr"><button class="chip${PF.theme==='dark'?' on':''}" data-pf="theme:dark">Тёмная</button><button class="chip${PF.theme==='light'?' on':''}" data-pf="theme:light">Светлая</button></div></div>
+  <div class="sg"><h5>Язык</h5><div class="sgr"><button class="chip${PF.lang==='ru'?' on':''}" data-pf="lang:ru">Русский</button><button class="chip${PF.lang==='en'?' on':''}" data-pf="lang:en">English</button></div></div>
+  <div class="sg"><h5>Стиль текста</h5><div class="sgr">${fonts.map(([k,n])=>`<button class="chip${PF.font===k?' on':''}" data-pf="font:${k}" style="font-family:${esc(FONTS[k])}">${n}</button>`).join('')}</div></div>`}
+function actTab(){const a=A(S.me);
+  return `<div class="sg"><h5>Поделиться аккаунтом</h5><p>${L('Ссылка на ваш профиль. Скопируйте её и отправьте друзьям. Ваш ник:','Link to your profile. Copy it and send it to friends. Your nick:')} @${esc(S.me)}</p><div class="lkb"><input class="in" id="shLink" readonly value="${esc(shareUrl())}" aria-label="Ссылка на аккаунт"><button class="btn s" data-act="copyl">Копировать</button></div>${navigator.share?`<div style="margin-top:8px"><button class="btn g s" data-act="sharel">Поделиться…</button></div>`:''}</div>
+  <div class="sg"><h5>Лайки и репосты</h5>
+  <div class="tg"><span>Скрыть лайки<small>Другие не увидят число лайков в вашем профиле и под вашими постами</small></span><button class="sw2" data-tg="hideLikes" aria-pressed="${!!a.hideLikes}" aria-label="Скрыть лайки"></button></div>
+  <div class="tg"><span>Скрыть репосты<small>Другие не увидят число репостов и ваши репосты в профиле</small></span><button class="sw2" data-tg="hideReposts" aria-pressed="${!!a.hideReposts}" aria-label="Скрыть репосты"></button></div></div>`}
+function renderSettings(){if($('st').hidden||!S.me)return;const tab=S.stTab;
+  const T={acc:'Аккаунт',scr:'Экран',act:'Центр активности'};
+  $('stBack').hidden=!tab;$('stTitle').textContent=tab?T[tab]:'Настройки';
+  $('stBody').innerHTML=tab==='scr'?scrTab():tab==='act'?actTab():tab==='acc'?accTab():menuTab();
+  $('stFoot').innerHTML=`<button class="btn out wide${S.outArm?' arm':''}" data-act="logout">${S.outArm?'Точно выйти?':'Выйти из аккаунта'}</button>`}
+async function toggleAcc(k){const a=S.acc[S.me];if(!a)return;const v=!a[k];a[k]=v;renderAll();try{await S.db.doc('accounts/'+S.me).update({[k]:v})}catch(e){a[k]=!v;renderAll();toast(errText(e))}}
+async function copyLink(){const t=shareUrl();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){try{const i=$('shLink');i.focus();i.select();ok=document.execCommand('copy')}catch(e){}}
+  if(!ok){const i=$('shLink');if(i){i.focus();i.select()}}
+  toast(ok?L('Ссылка скопирована','Link copied'):L('Выделите ссылку и скопируйте её','Select the link and copy it'))}
+async function changeNick(raw){const old=S.me,nw=String(raw).trim().toLowerCase().replace(/^@/,''),db=S.db;
+  const msg=t=>{const m=$('nkMsg');if(m)m.textContent=t};
+  if(S.nickBusy)return;
+  if(!/^[a-z0-9_.]{3,20}$/.test(nw)){msg(L('Ник: 3–20 латинских букв, цифр, «_» или «.»','Nick: 3–20 Latin letters, digits, “_” or “.”'));return}
+  if(nw===old){msg(L('Это ваш текущий ник','This is already your nick'));return}
+  if(S.acc[nw]){msg(L('Этот ник уже занят','This nick is taken'));return}
+  S.nickBusy=true;msg(L('Меняю ник…','Changing nick…'));
+  const set=(p,d)=>db.doc(p).set(d),del=p=>db.doc(p).delete().catch(()=>{}),m=u=>u===old?nw:u;
+  try{
+    const ref=db.doc('accounts/'+nw);const lk=await ref.acquire({holder:nw+Math.random(),ttlMs:20000});
+    if(!lk.acquired||(await ref.get()).exists){msg(L('Этот ник уже занят','This nick is taken'));S.nickBusy=false;return}
+    const au=await db.doc('auth/'+old).get();if(au.exists)await set('auth/'+nw,au.data());
+    await set('accounts/'+nw,{...(S.acc[old]||{}),login:nw});
+    try{const b=await db.doc('banners/'+old).get();if(b.exists){const d=b.data()||{},n=Math.min(Number(d.chunks)||0,8);
+      for(let i=0;i<n;i++){const c=await db.doc('banners/'+old+'/f/c'+i).get();if(c.exists)await set('banners/'+nw+'/f/c'+i,c.data())}
+      await set('banners/'+nw,d);for(let i=0;i<n;i++)await del('banners/'+old+'/f/c'+i);await del('banners/'+old)}}catch(e){}
+    const mine=await db.collection('posts').where('author','==',old).get();for(const d of mine.docs)await db.doc('posts/'+d.id).update({author:nw});
+    const liked=await db.collection('posts').where('likes','array-contains',old).get();for(const d of liked.docs)await db.doc('posts/'+d.id).update({likes:(d.data().likes||[]).map(m)});
+    const sts=await db.collection('stories').where('author','==',old).get();for(const d of sts.docs)await db.doc('stories/'+d.id).update({author:nw});
+    for(const [id,v] of Object.entries(S.fr)){const o=other(v),a=[nw,o].sort();await set('friends/'+pid(nw,o),{a:a[0],b:a[1],from:m(v.from),status:v.status,ts:v.ts||Date.now()});await del('friends/'+id)}
+    for(const [id,f] of Object.entries(S.follows)){if(f.from!==old&&f.to!==old)continue;const nf={from:m(f.from),to:m(f.to),ts:f.ts||Date.now()};await set('follows/'+nf.from+'~'+nf.to,nf);await del('follows/'+id)}
+    for(const [id,r] of Object.entries(S.reps)){if(r.by===old){await set('reposts/'+nw+'~'+r.post,{...r,by:nw});await del('reposts/'+id)}else if(r.author===old)await db.doc('reposts/'+id).update({author:nw})}
+    for(const [id,c] of Object.entries(S.chats)){const o=(c.users||[]).find(u=>u!==old);if(!o)continue;const nid=pid(nw,o);
+      const ms=await db.collection('chats/'+id+'/m').limit(500).get();
+      for(const d of ms.docs){const v=d.data();await set('chats/'+nid+'/m/'+d.id,{...v,from:m(v.from)})}
+      const rd={};Object.entries(c.read||{}).forEach(([u,t])=>rd[m(u)]=t);
+      await set('chats/'+nid,{...c,users:[nw,o].sort(),lastFrom:m(c.lastFrom),read:rd});
+      for(const d of ms.docs)await del('chats/'+id+'/m/'+d.id);await del('chats/'+id)}
+    /* switch this session to the new nick */
+    S.un.forEach(f=>{try{f()}catch(e){}});S.un=[];closeChat();
+    const pw=S.appPw[old];delete S.appPw[old];if(pw)S.appPw[nw]=pw;LS.set('soul_pw_'+old,null);if(pw&&!S.uid)LS.set('soul_pw_'+nw,pw);
+    if(S.appSeenBy[old]){S.appSeenBy[nw]=S.appSeenBy[old];delete S.appSeenBy[old]}
+    const sn=LS.get('lumo_seen_'+old);if(sn){LS.set('lumo_seen_'+nw,sn);LS.set('lumo_seen_'+old,null)}
+    S.me=nw;S.saved=nw;LS.set('lumo_me',nw);S.fr={};S.frAll={};S.follows={};S.reps={};S.chats={};loadSeen();subscribe();saveApp(true);
+    await del('auth/'+old);await del('accounts/'+old);
+    S.nickBusy=false;S.nickEdit=false;renderAll();renderSettings();toast(L('Ник изменён: @','Nick changed: @')+nw)
+  }catch(e){S.nickBusy=false;msg(L('Не удалось сменить ник. Попробуйте ещё раз.','Could not change the nick. Please try again.'))}}
+async function deleteAccount(){const me=S.me,fl=friends();S.delBusy=true;renderSettings();
+  const del=p=>S.db.doc(p).delete().catch(()=>{});
+  try{
+    for(const p of S.posts.filter(x=>x.author===me)){await del('posts/'+p.id);if(p.vid)await deleteVid(p.vid)}
+    for(const x of S.stories.filter(x=>x.author===me))await del('stories/'+x.id);
+    for(const k of Object.keys(S.follows)){const f=S.follows[k];if(f.from===me||f.to===me)await del('follows/'+k)}
+    for(const k of Object.keys(S.fr))await del('friends/'+k);
+    for(const k of Object.keys(S.reps)){const r=S.reps[k];if(r.by===me||r.author===me)await del('reposts/'+k)}
+    try{const b=await S.db.doc('banners/'+me).get();const n=b.exists?Math.min(Number((b.data()||{}).chunks)||0,8):0;for(let i=0;i<n;i++)await del('banners/'+me+'/f/c'+i);await del('banners/'+me)}catch(e){}
+    for(const id of Object.keys(S.chats)){try{const ms=await S.db.collection('chats/'+id+'/m').limit(500).get();await Promise.all(ms.docs.map(d=>del('chats/'+id+'/m/'+d.id)))}catch(e){}await del('chats/'+id)}
+    for(const o of fl)await del('calls/'+me+'~'+o);
+    await del('auth/'+me);await del('accounts/'+me);
+  }catch(e){}
+  S.delBusy=false;S.delArm=false;logout();say(L('Аккаунт удалён','Account deleted'),true)}
+
+/* clicks */
+const armed=new Set();
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go],a[data-act]');if(!t||!S.me)return;const d=t.dataset;
+  if(d.go){go(d.go);if(d.go!=='chats'||!S.cur)$('v-chats').classList.remove('open')}
+  else if(d.vp)toggleVid(d.vp);
+  else if(d.rep)repost(d.rep);
+  else if(d.share)openShare(d.share);
+  else if(d.sendto)sendPost(d.sendto,t);
+  else if(d.stt){S.stTab=d.stt==='home'?null:d.stt;S.nickEdit=false;renderSettings()}
+  else if(d.pf){const[k,v]=d.pf.split(':');setPref(k,v)}
+  else if(d.tg)toggleAcc(d.tg);
+  else if(d.open)openPost(d.open);
+  else if(d.chat){closePost();closeOv();openChat(d.chat)}
+  else if(d.user){closeSr();closePost();loadBanner(d.user,true);openUser(d.user)}
+  else if(d.list)openList(d.list,d.of);
+  else if(d.follow)follow(d.follow);
+  else if(d.unfollow)unfollow(d.unfollow);
+  else if(d.add)addFriend(d.add);
+  else if(d.accept)accept(d.accept);
+  else if(d.unfr){if(d.confirm&&!armed.has(d.unfr)){armed.add(d.unfr);t.textContent='Точно удалить?';setTimeout(()=>armed.delete(d.unfr),4000);return}armed.delete(d.unfr);unfriend(d.unfr)}
+  else if(d.like)like(d.like);
+  else if(d.story)openStory(d.story);
+  else if(d.delstory){if(!armed.has(d.delstory)){armed.add(d.delstory);t.textContent='Точно?';setTimeout(()=>armed.delete(d.delstory),4000);return}armed.delete(d.delstory);S.db.doc('stories/'+d.delstory).delete().then(closeStory).catch(er=>toast(errText(er)))}
+  else if(d.act==='search'){closeOv();openSearch()}
+  else if(d.act==='menu')openSettings();
+  else if(d.act==='closest')closeSt();
+  else if(d.act==='pwtoggle'){S.pwShow=!S.pwShow;renderSettings()}
+  else if(d.act==='pwsave')pwVerify();
+  else if(d.act==='nkedit'){S.nickEdit=true;renderSettings();const i=$('nkIn');if(i){i.focus();i.select()}}
+  else if(d.act==='nkno'){S.nickEdit=false;renderSettings()}
+  else if(d.act==='nkok')changeNick(($('nkIn')||{}).value||'')
+  else if(d.act==='copyl')copyLink();
+  else if(d.act==='sharel'){try{navigator.share({title:'SoulLink',text:L('Мой аккаунт в SoulLink: @','My SoulLink account: @')+S.me,url:shareUrl()})}catch(e){}}
+  else if(d.act==='delacc'){if(S.delBusy)return;if(!S.delArm){S.delArm=true;renderSettings();clearTimeout(S.delT);S.delT=setTimeout(()=>{S.delArm=false;renderSettings()},4000)}else{clearTimeout(S.delT);deleteAccount()}}
+  else if(d.act==='novid'){S.vdraft=null;$('postPrev').innerHTML=''}
+  else if(d.act==='editopen')setEdit(true);
+  else if(d.act==='editclose')setEdit(false);
+  else if(d.act==='logout'){if(!S.outArm){S.outArm=true;renderProfile();renderSettings();clearTimeout(S.outT);S.outT=setTimeout(()=>{S.outArm=false;renderProfile();renderSettings()},4000)}else{clearTimeout(S.outT);S.outArm=false;logout()}}
+  else if(d.act==='closesr')closeSr();
+  else if(d.call){closeOv();startCall(d.call)}
+  else if(d.act==='callend')endCall();
+  else if(d.act==='callans')answerCall(d.from);
+  else if(d.act==='calldec')declineCall(d.from);
+  else if(d.act==='addstory')openSc();
+  else if(d.act==='closesc')closeSc();
+  else if(d.act==='noscimg'){S.simg=null;$('scPrev').innerHTML=''}
+  else if(d.act==='svnext')svNext();
+  else if(d.act==='svprev')svPrev();
+  else if(d.act==='closesv')closeStory();
+  else if(d.delpost){if(!armed.has(d.delpost)){armed.add(d.delpost);t.textContent='Точно удалить?';setTimeout(()=>armed.delete(d.delpost),4000);return}(()=>{const pp=S.posts.find(x=>x.id===d.delpost);return S.db.doc('posts/'+d.delpost).delete().then(()=>{if(pp&&pp.vid)deleteVid(pp.vid);if(S.pv===d.delpost)closePost()})})().catch(er=>toast(errText(er)))}
+  else if(d.act==='back')closeChat(),renderChats();
+  else if(d.act==='close')closeOv();
+  else if(d.act==='closepost')closePost();
+  else if(d.act==='noimg'){S.img=null;$('postPrev').innerHTML=''}
+});
+
+/* home */
+function renderHome(){if(!S.me)return;const a=A(S.me);
+  const ds=new Date().toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'long'});
+  const un=Object.values(S.chats).filter(unread).length,rq=Object.values(S.fr).filter(x=>x.status==='pending'&&x.from!==S.me).length,fr=friends();
+  const set=new Set(fr);Object.values(S.chats).forEach(c=>set.add(c.users.find(u=>u!==S.me)||S.me));
+  const rows=[...set].map(o=>({o,c:S.chats[pid(S.me,o)]})).sort((x,y)=>((y.c&&y.c.lastTs)||0)-((x.c&&x.c.lastTs)||0)).slice(0,5);
+  const ok=new Set(fr.concat(followingOf(S.me)));ok.add(S.me);const ps=S.posts.filter(p=>ok.has(p.author)).slice(0,4);
+  const chatRow=({o,c})=>`<button class="hr" data-chat="${esc(o)}">${av(o,44)}<span class="t"><b>${esc(A(o).name)}</b><span>${c?(c.lastFrom===S.me?'Вы: ':'')+esc(c.last):'Напишите первым'}</span></span>${c?`<time>${tm(c.lastTs)}</time>`:''}${unread(c)?'<span class="dot"></span>':''}</button>`;
+  const postRow=p=>`<button class="hr" data-open="${esc(p.id)}">${av(p.author,44)}<span class="t"><b>${esc(A(p.author).name)}</b><span>${esc(p.text||(p.vid?'Видео':'Фото'))}</span></span>${okImg(p.img)?`<img class="th" alt="" src="${esc(p.img)}">`:(p.vid&&okImg(p.poster)?`<img class="th" alt="" src="${esc(p.poster)}">`:'')}</button>`;
+  $('v-home').innerHTML=`<button class="srbtn" data-act="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Поиск людей по имени или нику</button><div class="hm-top"><span>Профиль<b>@${esc(S.me)}</b></span><span>Статус<b>онлайн</b></span><span>Сегодня<b>${esc(ds)}</b></span></div>
+  <div class="st3"><button data-go="chats"><b>${un}</b><span>Непрочитанных</span></button><button data-go="people"><b>${rq}</b><span>Заявок в друзья</span></button><button data-go="people"><b>${fr.length}</b><span>Друзей</span></button></div>
+  <div class="hm-cols"><section><h3>Чаты<button class="lnk" data-go="chats">Все →</button></h3>${rows.length?rows.map(chatRow).join(''):'<div class="empty">Пока нет друзей. Найдите людей, чтобы начать переписку.</div>'}</section>
+  <section><h3>Свежее в ленте<button class="lnk" data-go="feed">Все →</button></h3>${ps.length?ps.map(postRow).join(''):'<div class="empty">Постов пока нет.</div>'}</section></div>
+  <div class="hm-act"><button class="btn" data-go="feed">Написать пост</button><button class="btn g" data-act="addstory">Добавить историю</button><button class="btn g" data-go="people">Найти людей</button></div>
+  <div class="hm-foot"><span>#soullink</span><span>@${esc(S.me)}</span></div>`}
+
+/* remember the signed-in account (private to this viewer, survives reloads and devices) */
+let appT,appBusy=false,appAgain=false;
+function saveApp(now){if(!S.db||!S.uid)return;clearTimeout(appT);appT=setTimeout(flushApp,now?0:1500)}
+async function flushApp(){if(appBusy){appAgain=true;return}appBusy=true;
+  try{await S.db.doc('data/users/'+S.uid+'/app').set({login:S.me||'',seenBy:S.appSeenBy||{},pw:S.appPw||{},prefs:PF,ts:Date.now()})}catch(e){}
+  appBusy=false;if(appAgain){appAgain=false;flushApp()}}
+
+/* ---------- interface language: Russian text in the code is swapped for English on the fly ---------- */
+const EN={"Мессенджер": "Messenger", "От:": "From:", "Статус:": "Status:", "Статус": "Status", "онлайн": "online", "Пн – Вс": "Mon – Sun", "Общайся": "Chat", "Делись": "Share", "Переписка и посты": "Messages and posts", "в одном месте": "in one place", "Профиль": "Profile", "Друзья": "Friends", "Истории": "Stories", "Вход": "Sign in", "Регистрация": "Sign up", "Имя": "Name", "Как вас зовут": "What is your name", "Логин": "Login", "например, denis_l": "e.g. denis_l", "Пароль": "Password", "Не меньше 6 символов": "At least 6 characters", "Войти": "Sign in", "Свой логин, свой круг общения": "Your own login, your own circle", "Настройки": "Settings", "Главная": "Home", "Чаты": "Chats", "Лента": "Feed", "Люди": "People", "Выберите чат": "Choose a chat", "Переписываться можно с друзьями. Найдите людей во вкладке «Люди».": "You can chat with friends. Find people in the “People” tab.", "Отправить видео": "Send a video", "Создать аккаунт": "Create account", "Хранилище недоступно. Откройте страницу, войдя в claude.ai.": "Storage is unavailable. Open this page while signed in to claude.ai.", "Логин: 3–20 латинских букв, цифр, «_» или «.»": "Login: 3–20 Latin letters, digits, “_” or “.”", "Пароль должен быть не короче 6 символов": "The password must be at least 6 characters", "Укажите имя": "Enter your name", "Создаю аккаунт…": "Creating account…", "Проверяю…": "Checking…", "Этот логин сейчас занимают, выберите другой": "This login is being taken right now, choose another one", "Логин уже занят": "This login is already taken", "Неверный логин или пароль": "Wrong login or password", "Вы вышли из аккаунта": "You signed out", "Связь с хранилищем потеряна": "Connection to storage lost", "Ошибка загрузки данных": "Failed to load data", "Вы подписались": "You followed", "Вы отписались": "You unfollowed", "Вы:": "You:", "Напишите первым": "Write first", "Пока нет друзей.": "No friends yet.", "Найти людей": "Find people", "Назад": "Back", "Позвонить": "Call", "Загрузка…": "Loading…", "Не удаётся загрузить сообщения. Проверьте соединение.": "Cannot load messages. Check your connection.", "Ошибка загрузки сообщений": "Failed to load messages", "Сообщений пока нет. Скажите «Привет» 👋": "No messages yet. Say “Hi” 👋", "Сначала добавьте в друзья": "Add as a friend first", "Лайк": "Like", "Репост": "Repost", "Отправить другу": "Send to a friend", "Удалить": "Delete", "Открыть публикацию": "Open post", "Закрыть": "Close", "У друзей пока нет постов.": "Your friends have no posts yet.", "Постов пока нет — опубликуйте первый!": "No posts yet — publish the first one!", "Убрать фото": "Remove photo", "Не удалось открыть фото": "Could not open the photo", "Убрать видео": "Remove video", "Опубликовано": "Published", "Видео": "Video", "Отправить": "Send", "Пока нет друзей, которым можно отправить.": "You have no friends to send this to yet.", "Написать": "Message", "Принять": "Accept", "Отклонить": "Decline", "Нажмите, чтобы отменить заявку": "Tap to cancel the request", "Заявка отправлена": "Request sent", "Добавить": "Add", "Запросы в друзья": "Friend requests", "Новых запросов нет.": "No new requests.", "Отправленные заявки": "Sent requests", "Никого не найдено.": "Nobody found.", "Пока никого.": "Nobody yet.", "Удалить из друзей": "Remove from friends", "Принять заявку": "Accept request", "Добавить в друзья": "Add friend", "Вы подписаны": "Following", "Подписаться": "Follow", "Закрыть редактирование": "Close editing", "Редактировать профиль": "Edit profile", "Точно выйти?": "Really sign out?", "Выйти": "Sign out", "подписчики": "followers", "подписки": "following", "друзья": "friends", "лайки": "likes", "репосты": "reposts", "Публикаций пока нет": "No posts yet", "Обработка…": "Processing…", "Видео длиннее 5 секунд: взяты первые 5.": "The video is longer than 5 s: the first 5 s were used.", "Готово": "Done", "Баннер обновлён": "Banner updated", "Не удалось обработать файл": "Could not process the file", "Подписчики": "Followers", "Подписки": "Following", "Пока пусто": "Nothing here yet", "Вы ещё ничего не публиковали.": "You haven’t published anything yet.", "Имя не может быть пустым": "The name cannot be empty", "Профиль сохранён": "Profile saved", "Аватар обновлён": "Avatar updated", "Моя": "Mine", "Добавить историю": "Add a story", "Привет,": "Hello,", "Дальше": "Next", "Добавьте фото или текст": "Add a photo or text", "История опубликована": "Story published", "Никого не найдено": "Nobody found", "Других пользователей пока нет": "There are no other users yet", "Звонок": "Call", "Присоединиться": "Join", "Открыть пост": "Open post", "Звонить можно только друзьям": "You can only call friends", "Звоним…": "Calling…", "Открыть звонок": "Open call", "Завершить": "End", "Голос идёт через Jitsi Meet: комната откроется в новой вкладке. Друг увидит звонок здесь и в чате.": "Voice goes through Jitsi Meet: the room opens in a new tab. Your friend will see the call here and in the chat.", "Друг ответил — откройте звонок": "Your friend answered — open the call", "Отклонил(а) звонок": "Declined the call", "Звонок завершён": "Call ended", "Не отвечает. Комната осталась в чате.": "No answer. The room stays in the chat.", "звонит вам": "is calling you", "Ответить": "Answer", "Скрыть": "Hide", "Показать": "Show", "Введите пароль один раз, и он сохранится здесь.": "Enter your password once and it will be saved here.", "Сохранить": "Save", "Пароль хранится только в вашем личном хранилище и показывается только вам.": "The password is kept only in your private storage and shown only to you.", "Удаление аккаунта": "Delete account", "Будут удалены профиль, публикации, истории, переписка и заявки. Это нельзя отменить.": "Your profile, posts, stories, chats and requests will be deleted. This cannot be undone.", "Точно удалить аккаунт?": "Really delete the account?", "Удалить аккаунт": "Delete account", "Стандартный": "Standard", "С засечками": "Serif", "Моноширинный": "Monospace", "Системный": "System", "Размер шрифта": "Font size", "Меньше": "Smaller", "Больше": "Larger", "Сбросить": "Reset", "Тема": "Theme", "Тёмная": "Dark", "Светлая": "Light", "Язык": "Language", "Русский": "Русский", "Стиль текста": "Text style", "Поделиться аккаунтом": "Share your account", "Ссылка на аккаунт": "Account link", "Копировать": "Copy", "Поделиться…": "Share…", "Лайки и репосты": "Likes and reposts", "Скрыть лайки": "Hide likes", "Другие не увидят число лайков в вашем профиле и под вашими постами": "Others won’t see the number of likes on your profile and under your posts", "Скрыть репосты": "Hide reposts", "Другие не увидят число репостов и ваши репосты в профиле": "Others won’t see the number of reposts or your reposts on your profile", "Выйти из аккаунта": "Sign out", "Точно удалить?": "Really delete?", "Точно?": "Sure?", "Фото": "Photo", "Поиск людей по имени или нику": "Search people by name or nick", "Сегодня": "Today", "Непрочитанных": "Unread", "Заявок в друзья": "Friend requests", "Друзей": "Friends", "Все →": "All →", "Все": "All", "Пока нет друзей. Найдите людей, чтобы начать переписку.": "No friends yet. Find people to start chatting.", "Свежее в ленте": "Fresh in the feed", "Постов пока нет.": "No posts yet.", "Написать пост": "Write a post", "Сервер пока не отвечает — попробуйте позже.": "The server is not responding yet — try again later.", "Не удалось подключиться к хранилищу.": "Could not connect to storage.", "Сообщение…": "Message…", "У вас доступ только на просмотр: писать и публиковать нельзя. Владелец может дать вам доступ «Участник» (Contributor) в меню «Поделиться».": "You have view-only access: you cannot write or publish. The owner can give you “Contributor” access in the Share menu.", "Что нового?": "What’s new?", "Опубликовать": "Publish", "Поиск по имени или логину": "Search by name or login", "О себе": "About me", "Аватар": "Avatar", "Загрузить фото": "Upload photo", "Убрать": "Remove", "Баннер за аватаркой: фото или видео до 5 секунд": "Banner behind the avatar: a photo or a video up to 5 seconds", "Выбрать файл": "Choose file", "Отмена": "Cancel", "Мои публикации": "My posts", "Аккаунт": "Account", "Экран": "Display", "Центр активности": "Activity center", "Имя или ник": "Name or nick", "Новая история": "New story", "Выбрать фото": "Choose photo", "или только текст": "or text only", "Подпись": "Caption", "Что у вас нового?": "What’s new with you?", "История видна друзьям 24 часа.": "A story is visible to friends for 24 hours.", "Нет прав на запись. Попросите владельца дать доступ «Участник».": "No write access. Ask the owner to give you “Contributor” access.", "Хранилище заполнено.": "Storage is full.", "Не удалось сохранить, попробуйте ещё раз.": "Could not save, please try again.", "вчера": "yesterday", "Писать можно только друзьям": "You can only write to friends", "Постов пока нет": "No posts yet", "Запросов нет": "No requests", "Пароль неверный": "Wrong password", "Аккаунт удалён": "Account deleted", "Пост": "Post", "Мои": "My", "Ваш": "Your", "Отправлено ✓": "Sent ✓", "Хранилище": "Storage", "Репост добавлен в ваш профиль": "Reposted to your profile"};
+Object.assign(EN,{"Ник":"Nick","Изменить":"Change","Ник, пароль, удаление аккаунта":"Nick, password, account deletion","Шрифт, тема, язык, стиль текста":"Font, theme, language, text style","Ссылка на аккаунт, лайки и репосты":"Account link, likes and reposts","Посты, друзья и переписка перейдут на новый ник. Старая ссылка на аккаунт перестанет работать.":"Posts, friends and chats will move to the new nick. The old account link will stop working."});
+const PAT=[[/^(@\S+) · (\d+) публ\.$/,"$1 · $2 posts"],[/^(@\S+) · хочет добавить вас в друзья$/,"$1 · wants to add you as a friend"],[/^(.+) теперь в друзьях$/,"$1 is now your friend"],[/^Вы: (.*)$/,"You: $1"]];
+const tr=s=>{if(PF.lang!=='en')return s;if(Object.prototype.hasOwnProperty.call(EN,s))return EN[s];for(const [re,to] of PAT)if(re.test(s))return s.replace(re,to);return s};
+const CYR=/[А-Яа-яЁё]/,TN=new WeakMap(),AR=new WeakMap(),ATT=['placeholder','aria-label','title'];
+function trNode(n){const rec=TN.get(n);
+  if(PF.lang!=='en'){if(rec&&n.data===rec.en)n.data=rec.ru;TN.delete(n);return}
+  if(rec&&n.data===rec.en)return;const s=n.data,core=s.trim();if(!core||!CYR.test(core))return;
+  const en=tr(core);if(en===core)return;const out=s.replace(core,()=>en);TN.set(n,{ru:s,en:out});n.data=out}
+function trEl(el){if(!el.getAttribute)return;let rec=AR.get(el);
+  ATT.forEach(a=>{const v=el.getAttribute(a);if(v==null)return;const r=rec&&rec[a];
+    if(PF.lang!=='en'){if(r&&v===r.en)el.setAttribute(a,r.ru);if(r)delete rec[a];return}
+    if(r&&v===r.en)return;if(!CYR.test(v))return;const en=tr(v.trim());if(en!==v.trim()){rec=rec||AR.set(el,{})&&AR.get(el);rec[a]={ru:v,en};el.setAttribute(a,en)}})}
+function i18nTree(root){if(root.nodeType===3){trNode(root);return}if(root.nodeType!==1)return;trEl(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
+  while(n=w.nextNode()){if(n.nodeType===3){const pe=n.parentNode&&n.parentNode.nodeName;if(pe==='SCRIPT'||pe==='STYLE')continue;trNode(n)}else trEl(n)}}
+function i18nAll(){i18nTree(document.body)}
+new MutationObserver(ms=>{if(PF.lang!=='en')return;ms.forEach(m=>{if(m.type==='childList')m.addedNodes.forEach(i18nTree);else if(m.type==='characterData')trNode(m.target);else trEl(m.target)})})
+  .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATT});
+applyPrefs();
+
+/* boot */
+try{const q=new URLSearchParams(location.search).get('u')||((location.hash||'').match(/u=([a-z0-9_.]{3,20})/)||[])[1];if(q&&/^[a-z0-9_.]{3,20}$/.test(q))S.deep=q}catch(e){}
+function showAuth(){$('boot').hidden=true;if(!S.me)$('auth').hidden=false}
+(async()=>{let db=null;try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){}
+  if(!db){showAuth();say('Хранилище недоступно. Откройте страницу, войдя в claude.ai.');return}
+  S.db=db;say('');
+  try{const u=await window.claude.use('user');S.uid=u&&u.id?await u.id():null}catch(e){S.uid=null}
+  S.saved=LS.get('lumo_me');
+  if(S.uid){try{const sn=await Promise.race([db.doc('data/users/'+S.uid+'/app').get(),new Promise((_,no)=>setTimeout(no,6000))]);
+    if(sn&&sn.exists){const d=sn.data()||{};S.saved=d.login||null;S.appSeenBy=d.seenBy&&typeof d.seenBy==='object'?d.seenBy:{};S.appPw=d.pw&&typeof d.pw==='object'?d.pw:{};if(d.prefs&&typeof d.prefs==='object'&&!LS.get('soul_prefs')){Object.assign(PF,d.prefs);applyPrefs();renderAll()}}}catch(e){}}
+  const t=setTimeout(()=>{if(!S.me&&!S.accLoaded){showAuth();say('Сервер пока не отвечает — попробуйте позже.')}},10000);
+  db.collection('accounts').limit(1000).onSnapshot(s=>{const live=!s.metadata.fromCache;if(live){clearTimeout(t);S.accLoaded=true}
+    S.acc={};s.docs.forEach(d=>{const v=d.data();if(v&&v.login)S.acc[d.id]=v});
+    if(S.me){renderAll();return}
+    if(S.saved&&S.acc[S.saved]){enter(S.saved);return}
+    if(live)showAuth()},
+    e=>{clearTimeout(t);showAuth();say('Не удалось подключиться к хранилищу.')});
+})();
+}
+</script>
+</body>
+</html>
