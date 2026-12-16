@@ -35,6 +35,7 @@ service cloud.firestore {
     match /reposts/{id}  { allow read, write: if signedIn(); }
     match /posts/{id}    { allow read, write: if signedIn(); }
     match /stories/{id}  { allow read, write: if signedIn(); }
+    match /vlogs/{id}    { allow read, write: if signedIn(); }
     match /calls/{id}    { allow read, write: if signedIn(); }
     match /chats/{id}/{rest=**}   { allow read, write: if signedIn(); }
     match /vids/{id}/{rest=**}    { allow read, write: if signedIn(); }
